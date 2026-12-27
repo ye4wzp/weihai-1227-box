@@ -432,6 +432,7 @@
   }
 
   function drawDemoScene(scene, W, H, p, theme) {
+    scene = scene || DEMO_SCENES[0];
     const g = ctx.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, scene.c1);
     g.addColorStop(1, scene.c2);
@@ -510,12 +511,13 @@
   }
 
   function renderFrame(t) {
+    const safeT = Number.isFinite(t) ? Math.max(0, t) : 0;
     const W = cv.width, H = cv.height;
     const theme = THEMES[document.getElementById('sel-theme').value] || THEMES.film;
     const count = assets.length || DEMO_SCENES.length;
-    const slotDur = totalDur / count;
-    const idx = Math.min(count - 1, Math.floor(t / slotDur));
-    const localSec = t - idx * slotDur;
+    const slotDur = (totalDur || 60) / count;
+    const idx = Math.max(0, Math.min(count - 1, Math.floor(safeT / slotDur)));
+    const localSec = safeT - idx * slotDur;
     const p = Math.max(0, Math.min(1, localSec / slotDur));
 
     ctx.fillStyle = theme.bg;

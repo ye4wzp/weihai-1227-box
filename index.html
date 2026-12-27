@@ -67,7 +67,7 @@
   .card {
     background: var(--paper-card); border: 1px solid var(--line-strong);
     border-top: 3px solid var(--cinnabar); border-radius: 8px; padding: 18px;
-    display: flex; flex-direction: column; gap: 11px;
+    display: flex; flex-direction: column; gap: 11px; min-width: 0;
   }
   .card-tag { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--cinnabar); letter-spacing: .08em; }
   .card h3 { font-family: var(--serif); font-size: 20px; line-height: 1.25; }
@@ -76,9 +76,9 @@
   .copy-row {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
     background: var(--paper-deep); border: 1px solid var(--line-strong);
-    padding: 7px 10px; border-radius: 6px; font-family: var(--mono); font-size: 12.5px;
+    padding: 7px 10px; border-radius: 6px; font-family: var(--mono); font-size: 12.5px; min-width: 0; max-width: 100%;
   }
-  .copy-row code { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); font-weight: 600; }
+  .copy-row code { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); font-weight: 600; }
   .btn {
     appearance: none; border: 1px solid var(--ink); background: var(--ink); color: var(--paper);
     font-family: var(--sans); font-size: 13px; font-weight: 700; padding: 7px 13px;
@@ -140,7 +140,8 @@
     line-height: 1.65; padding: 14px 16px; border-radius: 6px; white-space: pre-wrap;
     word-break: break-word; max-height: 210px; overflow-y: auto; border: 1px solid #3a2420;
   }
-  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .two-col { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
+  .two-col > *, .gift-grid > *, .prompt-card { min-width: 0; }
   .style-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 6px; }
   .chip {
     text-align: left; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 6px;
