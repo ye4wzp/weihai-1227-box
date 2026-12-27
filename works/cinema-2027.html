@@ -1,0 +1,1035 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>寄往明年的海 · 代码放映室</title>
+<style>
+:root{--ink:#102f38;--paper:#f7f4ea;--rust:#b43c26;--light:#e4dfce;--green:#266864;--muted:#52696c;--title:"Songti SC","STSong","Noto Serif CJK SC",serif;--mono:"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 "PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif}
+main{max-width:1690px;margin:auto;padding:0 4.3vw 24px}button,input,select{font:inherit;accent-color:var(--rust);min-width:0}
+button{background:transparent;border:none;cursor:pointer;white-space:nowrap;color:inherit;padding:0}button:disabled{opacity:.46;cursor:wait}button:not(:disabled):hover{color:var(--rust)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #db9563;outline-offset:3px}
+header,.row,nav,.controls,.group,.chapter,footer,.head,.top{display:flex;align-items:center;gap:14px}
+header,footer,.head,.top{justify-content:space-between}header{height:73px;border-bottom:1px solid #c5c6b7}
+.brand{font-size:17px;letter-spacing:.1em;font-weight:800;display:flex;align-items:center;gap:12px}
+.mono,.time,code{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.mono{font-size:12px;letter-spacing:.1em}
+.muted,footer,.subtitle{color:var(--muted)}
+.top{padding:25px 0 21px}.top h1{font:800 clamp(33px,3.2vw,52px)/1.22 var(--title);margin:0;letter-spacing:.04em}.top .subtitle{margin:0 0 0 22px;font-size:15px;display:inline-block}
+a{color:var(--green)}.btn{border:1px solid #b7beb2;border-radius:6px;padding:9px 18px;font-weight:600;line-height:1.55}
+.solid,.solid:not(:disabled):hover{color:white;background:var(--rust);border-color:var(--rust)}.solid:not(:disabled):hover{background:#90301d}.btn svg{vertical-align:middle}
+.studio{display:grid;grid-template-columns:minmax(0,1fr) clamp(345px,29vw,445px);gap:clamp(24px,2.6vw,48px)}
+.viewer,.side{min-width:0}nav{gap:0;border-top:1px solid #bfc2b4}
+.chapter{padding:17px 0 16px;font-weight:700;gap:10px;text-align:left;flex:1;position:relative}
+.chapter[aria-pressed=true]{color:var(--rust)}.chapter[aria-pressed=true]::before{content:"";position:absolute;left:0;top:-2px;width:88%;height:3px;background:var(--rust)}
+.chapter .mono{font-size:14px}.chapter small{color:var(--muted);font-size:12px;font-weight:400}
+.stage{position:relative;background:#091d29;box-shadow:0 14px 40px -23px #0e34495c;overflow:hidden}
+canvas{display:block;width:100%;aspect-ratio:16/9;cursor:pointer;object-fit:contain}
+.stage:fullscreen{width:100%;height:100%;background:#000;display:grid;place-items:center}.stage:fullscreen canvas{max-height:100vh;max-width:100vw;cursor:none}
+#scrub{display:block;width:100%;height:18px;margin:12px 0 4px}
+.controls{min-height:48px;gap:17px}.controls .time{font-size:14px;letter-spacing:0}.push{margin-left:auto}.controls button{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600}
+.controls button:first-child{color:white;border-radius:50%;justify-content:center;background:var(--ink);width:42px;height:42px;flex-shrink:0}
+.side{border-top:1px solid #bfc2b4}.switch{display:flex;gap:26px;font-weight:700;font-size:16px;min-height:57px;align-items:center;border-bottom:1px solid #d7d7ca}
+.switch button{align-self:stretch;padding:0 2px;border-bottom:3px solid transparent}
+.switch button[aria-pressed=true]{color:var(--rust);border-color:var(--rust)}
+#how h2{font:800 clamp(23px,2.1vw,30px)/1.4 var(--title);margin:19px 0 12px}
+.step{border-bottom:1px solid #d4d7c8}
+.step>button{display:flex;align-items:center;gap:12px;width:100%;font-weight:600;text-align:left;padding:13px 0;font-size:16px}
+.num{display:inline-grid;place-items:center;border-radius:50%;height:26px;width:26px;flex-shrink:0;background:#e5e5d6;color:#3a5555;font:600 12px var(--mono)}
+.step.active .num{background:var(--rust);color:#fff}.step.active button{color:var(--rust)}
+.step p{margin:0 0 12px 38px;color:#314f53;line-height:1.7}
+.step code{display:block;margin:0 0 15px 38px;border-radius:5px;background:var(--ink);color:#ffdfae;padding:13px 14px;font-size:13px;line-height:1.55;overflow-wrap:anywhere;white-space:pre-wrap}
+.note{margin:14px 0;font-size:13px;color:var(--muted)}.link{color:var(--rust);font-weight:600}
+#fields label{display:block;font-size:14px;font-weight:600;margin:13px 0 5px}input[type=text],select{display:block;padding:9px 10px;border-radius:6px;border:1px solid #c8cbbf;background:#fffdf6;width:100%;color:var(--ink)}
+#fields input[type=range]{width:100%;margin:8px 0 13px}output{float:right;font-family:var(--mono);color:var(--rust)}
+footer{margin-top:23px;padding:17px 0;border-top:1px solid #cbcebf;font-size:13px;flex-wrap:wrap}footer a{color:var(--ink);font-weight:bold}
+dialog{padding:26px 30px;border:1px solid #9eafad;border-radius:12px;max-height:86vh;width:min(540px,92vw);background:var(--paper);color:var(--ink)}dialog::backdrop{background:#04171db5}dialog h2{font:800 28px var(--title);margin:0 0 18px}
+dialog p,dialog li{line-height:1.8}dialog li{margin-bottom:10px}dialog .btn{margin-top:15px}dialog b{color:var(--rust)}#recbar{background:#f3dfc6;border:1px solid #dbb589;border-radius:7px;padding:10px 15px;margin-bottom:14px;font-weight:bold}#recbar button{float:right}
+#saveLink{display:inline-block;color:var(--rust);font-weight:bold}
+[hidden]{display:none!important}
+@media(max-width:1180px){.chapter small,.top .subtitle{display:none}.controls{gap:12px}.controls button{font-size:13px}.studio{grid-template-columns:minmax(0,1fr) 325px}main{padding:0 3vw 15px}.top{padding:18px 0}}
+@media(max-width:930px){.studio{display:block}.side{margin-top:20px}.switch{justify-content:flex-start}.step p,.step code{font-size:15px}.step button{padding:12px 0}.chapter{justify-content:center}.chapter[aria-pressed=true]::before{width:100%}.brand{font-size:15px}header{height:60px}.event{display:none}.top h1{font-size:31px}}
+@media(max-width:585px){main{padding:0 16px}.top{flex-wrap:wrap;gap:13px}.top h1{font-size:30px}.btn{padding:7px 11px;font-size:14px}.chapter{font-size:14px;gap:4px;padding:11px 0}.chapter .mono{font-size:11px}.controls{gap:10px}.controls button span,#total,.hint{display:none}.controls .time{font-size:13px}.controls button{font-size:12px}.controls button:first-child{height:36px;width:36px}.step p,.step code{margin-left:0}.step code{font-size:13px}.top .group{justify-content:space-between;width:100%}.switch{min-height:48px}header .mono{font-size:11px}.side{margin-top:12px}.brand{letter-spacing:0}.group{gap:7px}}
+</style></head><body>
+<main>
+<header><div class="brand"><svg width="37" height="39" viewBox="0 0 36 38" fill="none" aria-hidden="true"><path d="M15 10h6l3 19H12zM13 10h10V6H13z" fill="#12313a"/><path d="M11 6l7-6 7 6zM14 15h8l.7 4h-9.4zM13 23h10l.6 4H12.4z" fill="#cc4a34"/><path d="M1 31q4-3 8 0t8 0 8 0 10 0M1 35q4-3 8 0t8 0 8 0 10 0" stroke="#12313a" stroke-width="2"/><path d="M9 8 0 5v6zM27 8l9-3v6z" fill="#ca4a30"/></svg>代码放映室<span class="event mono muted"> / WEIHAI · 12.27</span></div><div class="group"><span class="event muted">第 30 期 AI 切磋大会 · 威海站</span><button class="link" id="guide">现场操作指南 ↗</button></div></header>
+<div class="top"><div class="row"><h1>寄往明年的海</h1><span class="subtitle">把这一年拍成电影</span></div><div class="group">
+<button id="all" class="btn solid">▶　放映全片 · 60 秒</button><button class="btn" id="download">导出视频 ↓</button></div></div>
+<div id="recbar" role="status" hidden><button id="cancel" class="link">取消导出</button><span id="recstatus"></span></div>
+<div class="studio">
+<section class="viewer">
+<nav id="chapters" aria-label="选择镜头"></nav>
+<div class="stage" id="stage"><canvas id="screen" width="1280" height="720" aria-label="短片实时预览，点击播放或暂停"></canvas></div>
+<input type="range" id="scrub" aria-label="播放进度" min="0" max="60" step="0.01" value="3.6">
+<div class="controls">
+<button id="play" aria-label="播放或暂停">▶</button>
+<div class="time"><span id="now"></span><span id="total" class="muted"> / 01:00</span></div>
+<button id="part" class="push">↺ 重播本镜</button>
+<button id="sound" aria-label="切换音乐">音乐开</button>
+<button id="full" aria-label="全屏"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg><span>全屏</span></button></div>
+<div id="status" class="note" role="status"></div>
+</section>
+<aside class="side">
+<div class="switch"><button id="teach" aria-pressed="true">看制作步骤</button><button id="edit" aria-pressed="false">改成我的故事</button></div>
+<div id="how"><h2 id="intro"></h2><div id="steps"></div>
+<div class="note">点步骤看图层变化，再按播放键看它动起来。<br>步骤里是简化代码，完整源码已内嵌。</div>
+<button id="try" class="link">动手改这一镜 →</button></div>
+<div id="custom" hidden><div id="fields"></div>
+<div class="head"><button id="reset" class="link">恢复本镜示例</button><button id="save" class="btn">保存我的工程</button></div>
+<p class="note">文字和滑块会实时改变画面。切换镜头可继续修改。保存工程会下载一份带你设置的 HTML，双击就能再改。</p>
+</div>
+</aside>
+</div>
+<footer><span>画面由 Canvas 绘制　·　原创配乐《回信》　·　96 BPM</span><span class="hint">空格 播放 / 暂停　　1 – 3 切镜　　F 全屏</span><button id="source" class="link">下载画面源码 ↓</button></footer>
+</main>
+<dialog id="help"><h2>现场怎么演示</h2>
+<ol>
+<li><b>放完整片</b>　点「放映全片」，再点全屏。问大家，刚才哪一个瞬间让你想到自己？</li>
+<li><b>拆一镜</b>　切到「记忆航线」，从第 1 步依次点到第 4 步。按空格看飞机沿航线转弯，拖动进度条回看落点。</li>
+<li><b>换成自己的故事</b>　点「改成我的故事」，把三个时间点换成一次尝试、一点意外和一个回应。切到「灯火成字」改掉承接句和结尾，再回到「雪落威海」修改开场。</li>
+<li><b>先试 10 秒</b>　导出短样，检查字幕、音乐和速度。满意后再导出 60 秒。全片和导出始终使用完整图层。</li>
+</ol>
+<p>所有素材都在本页。建议用桌面 Chrome 或 Edge 打开。录制期间保持页面在前台，浏览器性能会影响流畅度。全屏时按 Esc 退出。</p>
+<button class="btn solid" onclick="this.closest('dialog').close()">开始演示</button></dialog>
+<dialog id="options"><h2>导出我的短片</h2><label for="duration">选择片段</label>
+<select id="duration"><option value="10">10 秒试片 · 当前镜头的重点段落</option><option value="20">20 秒 · 当前镜头</option><option value="60">60 秒 · 完整电影</option></select>
+<p>只导出画面和配乐，不会录下按钮、鼠标或麦克风。</p>
+<label for="quality">导出方式</label><select id="quality"><option value="offline">高清逐帧 · 1080p · 24 帧/秒</option><option value="live">兼容录制 · 720p · 保持本页可见</option></select><br><label><input id="withMusic" type="checkbox" checked> 加入原创配乐</label>
+<p class="note">高清模式逐帧生成 1080p MP4，用时取决于设备。若浏览器不支持，会改用 720p 实时录制，格式为 MP4 或 WebM，帧率随性能变化。</p>
+<div class="head"><button class="btn" onclick="this.closest('dialog').close()">返回</button><button class="btn solid" id="start">开始导出</button></div></dialog>
+<script id="defaults" type="application/json">{}</script>
+<script id="filmSource">/* 寄往明年的海 | 12.27 威海站  ·  Canvas 2D
+   入口是最下方的 draw(seconds, layer)。所有坐标采用 1600 × 900 逻辑像素。
+   修改 DEFAULTS 即可换故事。相同的秒数始终绘制相同的一帧。 */
+const DEFAULTS = {
+  city:"威海", memory:"那天的雪，落进了海里。",
+  spring:"第一次，站上讲台", summer:"讲到一半，忘了词", winter:"台下有人，鼓了掌",
+  echo:"那阵掌声，我记了一整年。", wish:"明年，换我为你鼓掌。", year:"2027", snow:1, bend:1, glow:1
+};
+function makeFilm(canvas, inputs={}) {
+  const data={...DEFAULTS,...inputs}, ctx=canvas.getContext("2d",{alpha:false});
+  let c=ctx;
+  const W=1600,H=900,PI=Math.PI,TAU=PI*2,{sin,cos,pow,sqrt,exp,abs}=Math;
+  const serif='"Songti SC","STSong","Noto Serif CJK SC","SimSun",serif';
+  const sans='"PingFang SC","Noto Sans SC","Microsoft Yahei",sans-serif';
+  const latin='Georgia,"Times New Roman",serif';
+  const ink="#092038",paper="#fff6d9",red="#df4735";
+  const clamp=x=>Math.min(1,Math.max(0,x)), mix=(a,b,k)=>a+(b-a)*k;
+  function ease(a,b,t){const k=clamp((t-a)/(b-a));return k*k*(3-2*k)}
+  const windowed=(a,b,t,r=1)=>ease(a,a+r,t)*(1-ease(b-r,b,t));
+  function rng(n){return ()=>((n=Math.imul(n,1664525)+1013904223>>>0)/4294967296)}
+  const R=rng(1227);
+  const dots=Array.from({length:3600},()=>[R(),R(),R(),R(),R(),R()]);
+  function surface(w,h,draw){
+    const a=document.createElement("canvas");a.width=w;a.height=h;
+    const old=c;c=a.getContext("2d");draw(c);c=old;return a;
+  }
+  function path(pts,close=false){
+    c.beginPath();c.moveTo(pts[0],pts[1]);
+    for(let i=2;i<pts.length;i+=2)c.lineTo(pts[i],pts[i+1]);if(close)c.closePath()
+  }
+  function poly(color,...pts){path(pts,true);c.fillStyle=color;c.fill()}
+  function line(color,w,...pts){path(pts);c.lineWidth=w;c.strokeStyle=color;c.stroke()}
+  function fill(color,x=0,y=0,w=W,h=H){c.fillStyle=color;c.fillRect(x,y,w,h)}
+  function circle(x,y,r,color){c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=color;c.fill()}
+  function ring(x,y,r,color,w=1){c.beginPath();c.arc(x,y,r,0,TAU);c.strokeStyle=color;c.lineWidth=w;c.stroke()}
+  function gradient(x,y,a,b,...colors){let g=c.createLinearGradient(x,y,a,b);colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));return g}
+  function local(x,y,s,draw,rot=0){c.save();c.translate(x,y);c.rotate(rot);c.scale(s,s);draw();c.restore()}
+  function alpha(k,draw){if(k<=0)return;c.save();c.globalAlpha*=clamp(k);draw();c.restore()}
+  function text(str,x,y,size,color,font=serif,align="center",weight=600,space=0,limit=W){
+    c.font=weight+' '+size+'px '+font;c.textAlign=align;c.textBaseline="middle";c.fillStyle=color;
+    if("letterSpacing" in c)c.letterSpacing=space+'px';c.fillText(str,x,y,limit)
+  }
+  function glowSprite(a,b,d){
+    return surface(128,128,()=>{const g=c.createRadialGradient(64,64,0,64,64,64);
+      g.addColorStop(0,a);g.addColorStop(.22,b);g.addColorStop(1,d);fill(g,0,0,128,128)})
+  }
+  const warm=glowSprite("#fff9c0","#ff8f3880","#ff641000"),cold=glowSprite("#effaff","#79dfff66","#33aaff00");
+  function light(x,y,r,im=warm){c.drawImage(im,x-r,y-r,r*2,r*2)}
+  const grain=surface(420,420,()=>{const a=c.createImageData(420,420);
+    for(let i=0;i<a.data.length;i+=4){let v=R()>.53?255:0;a.data.set([v,v,v,R()*15],i)}
+    c.putImageData(a,0,0)});
+  const noise=ctx.createPattern(grain,"repeat");
+  function spark(x,y,r,col){poly(col,x,y-r,x+r*.17,y-r*.17,x+r*.73,y,x+r*.17,y+r*.17,x,y+r,x-r*.17,y+r*.17,x-r*.73,y,x-r*.17,y-r*.17)}
+  // 01   海边的冬天。先画最远的天和海，再按距离依次移动地形。
+  function ridge(x,level,seed){
+    return level+23*sin(x*.009+seed)+14*cos(x*.015+seed)+5*cos(x*.043)+3*sin(x*.084)+2*sin(x*.188)
+  }
+  function town(night,seed=2) {
+    let r=rng(seed);const deep=night?"#0b1d33":"#245375";
+    for(let i=0;i<82;i++){
+      let x=-90+i*23+r()*12, w=16+r()*44, h=r()*66+14, y=600-h+12*sin(i/6);
+      const face=night?["#101f36","#142743","#20314b"]:["#51748a","#406784","#79919c"];
+      fill(face[i%3],x,y,w,h+22);fill(deep,x+w*.73,y,w*.27,h+22);
+      if(i%4===0){poly("#a64b45",x-3,y,x+w*.48,y-w*.28,x+w+4,y);line("#f6e6d7",3,x-3,y,x+w*.48,y-w*.28,x+w+4,y)}
+      else fill(night?"#486078":"#eadccc",x,y,w,3);
+      for(let j=6;j<w-4;j+=9)for(let k=8;k<h-3;k+=12)
+        if(r()>.51)fill(r()>.24?"#ffc680":"#ff7c40",x+j,y+k,3.6,5);
+    }
+  }
+  const townDay=surface(1800,650,()=>town(false)),townNight=surface(1800,650,()=>town(true));
+  function lighthouse(t){
+    // 灯塔以中心线为轴，金属栏杆和塔身分层上色
+    const wine="#922d32",shadow="#172d44",ice="#e7edf0",sun="#fff0cc";
+    poly(shadow,-105,290,-61,274,48,274,104,289,108,321,-106,321);
+    poly(ice,-67,282,-44,0,44,0,69,282);
+    poly("#ffc995",-67,282,-44,0,-19,0,-32,282);
+    poly("#a7bfce",15,0,44,0,69,282,21,282);
+    poly("#69849e",33,0,44,0,69,282,52,282);
+    for(const [y,h] of [[20,46],[133,53],[251,33]]){
+      const a=44+y*.086,b=a+h*.086;
+      poly("#f14e38",-a,y,a,y,b,y+h+2,-b,y+h+2);
+      poly(wine,a*.31,y,a,y,b,y+h+2,b*.31,y+h+2);
+      poly("#ff7943",-a,y,-a*.48,y,-b*.48,y+h+2,-b,y+h+2)
+    }
+    for(const y of [84,201]){fill(shadow,-16,y,15,27);fill("#ffb75d",-13,y+3,8,18);fill("#e4eef4",-20,y+26,22,4)}
+    fill(shadow,-29,250,29,32);fill(wine,-25,252,19,29);
+    for(let i=-55;i<=56;i+=11)fill(shadow,i,-26,2.7,29);
+    fill(shadow,-60,-28,120,4);fill(shadow,-62,-2,124,10);fill(sun,-63,-4,126,4);
+    poly(wine,-54,8,-45,19,45,19,54,8);fill(shadow,-36,-82,72,80);fill("#ffc15f",-30,-72,60,48);
+    for(let i=-32;i<=33;i+=16)fill(wine,i,-77,4,55);
+    poly(wine,-48,-79,-34,-93,-16,-103,1,-105,25,-99,48,-79);
+    poly("#ff6539",-48,-79,-31,-96,-7,-105,5,-105,-15,-79);
+    line(paper,5,-44,-84,-32,-96,-10,-104,4,-104,23,-99);
+    fill(shadow,-47,-80,94,6);fill(shadow,-2,-132,4,32);circle(0,-109,6,red);
+    line(shadow,2,-12,-123,14,-123);
+    let k=cos(t*1.24+.25);
+    if(abs(k)>.01){
+      c.save();c.translate(0,-53);c.scale(k,1);
+      poly(gradient(0,0,1040,0,"#ffeda998","#ffe8a733","#ffe8a700"),0,-8,1100,-128,1100,120,0,9);c.restore();
+    }
+    c.globalCompositeOperation="lighter";light(0,-51,94+53*sin(t*1.24));light(0,-51,45);circle(0,-51,11,"#fff4ce")
+  }
+  function fir(x,y,s){
+    local(x,y,s,()=>{fill("#152f41",-4,-75,8,86);
+      for(let j=0;j<4;j++){
+        let w=37-6*j,b=-j*22;
+        poly("#10334a",-w,b,0,b-60,w,b,-6,b-8);
+        poly("#c2dbe0",-w,b,0,b-61,w,b,6,b-30,2,b-25,-5,b-33,-12,b-25,-11,b-36)
+      }
+    })
+  }
+  function snow(t){
+    // 自己试试：改变速度和密度，远处雪花小，近处雪花快。
+    c.fillStyle="#fffbf2";
+    for(let i=0;i<Math.floor(350*data.snow);i++){
+      const [a,b,z,q,k]=dots[i],depth=pow(z,3);
+      const x=(a*1800+2400-t*(12+depth*72)+sin(t*1.15+q*19)*(8+depth*25))%1800-100;
+      const y=(b*970+t*(17+depth*105))%970-35;
+      c.globalAlpha=.32+k*.59;c.beginPath();c.arc(x,y,1+depth*4,0,TAU);c.fill()
+    }c.globalAlpha=1
+  }
+  function winter(t,L){
+    const dusk=ease(0,20,t), sea=603;
+    fill(gradient(0,0,0,sea,"#19658a","#79b0bd","#f6c79a","#ff8964"));
+    alpha(dusk*.89,()=>fill(gradient(0,0,0,sea,"#102448","#3c547d","#b67680","#ff9c71")));
+    for(let i=0;i<60;i++){
+      const [a,b,z,k]=dots[i];
+      let x=a*1970-250-t*(2+z*3),y=155+315*b,w=z*304+22;
+      poly("#fff0c82c",x,y,x+w*.45,y-4*k,x+w*.87,y-9*k,x+w,y,x+22,y+3*k);
+    }
+    const sunY=420+dusk*137;
+    alpha(.52,()=>light(936,sunY,315));circle(936,sunY,76,"#fff0b6");
+    for(let j=0;j<3;j++){
+      const p=[-80,sea+12];for(let x=-80;x<=1700;x+=4)
+        p.push(x,ridge(x+t*(1+j),475+44*j,2+j*6)+54*sin(x*.0033-1));
+      poly(["#8f7281","#586885","#344e6c"][j],...p,1700,sea+12);
+    }
+    c.drawImage(townDay,-30-t*3,9);alpha(dusk,()=>c.drawImage(townNight,-30-t*3,9));
+    fill(gradient(0,sea,0,900,"#387a94","#215879","#0a304c"),0,sea,W,310);
+    for(let i=0;i<1150;i++){
+      const [a,b,z,q,k]=dots[i];let y=sea+b*b*315,x=a*1670+sin(q*40+t*(1+k))*19-35;
+      let hot=abs(x-936)<(22+y-sea)*(.5+q*.7)+12;
+      fill(hot?(z>.34?"#ffc17e":"#ffede0"):(q>.4?"#83c1ca75":"#102b5273"),x,y,4+(b*.7+.3)*z*67,.9+2*b)
+    }
+    if(L>=2){
+      local(420-t*8,680+4*sin(t*1.8),.85,()=>{
+        poly("#1a2638",-70,0,74,-4,55,21,-53,19);line(red,6,-64,6,64,5);
+        fill("#eddfbc",-14,-28,44,27);fill("#26435a",-8,-23,29,13);fill("#a33228",-20,-32,55,6);
+        line(ink,3,-23,0,-23,-81,-18,-81);line(ink,1,-58,2,-23,-75,50,-2);
+        poly(red,-23,-79,-51,-76,-33,-70,-51,-67,-23,-65);circle(26,-34,4,paper);light(26,-34,27);
+      },.045*sin(t*1.7));
+      for(let i=0;i<6;i++){
+        const x=730+sin(i*42)*147+t*29, y=143+54*cos(i*18)+13*cos(t*.7+i);
+        local(x,y,.65+.32*sin(2+i),()=>{
+          let d=24*cos(t*3.4+i);
+          c.beginPath();c.moveTo(-36,d);c.quadraticCurveTo(-8,d-12,0,0);c.quadraticCurveTo(10,d-13,41,d-4);
+          c.quadraticCurveTo(9,d-9,0,6);c.quadraticCurveTo(-15,d-9,-36,d);c.fillStyle=paper;c.fill();
+        },.09*sin(t+i))
+      }
+    }
+    local(1280-t*4,335,1.07,()=>{
+      poly("#102e46",-390,401,-245,364,-182,316,-128,275,-65,268,132,255,193,244,550,179,555,620,-385,613);
+      for(let i=0;i<41;i++){
+        let [a,b,z]=dots[i+80],x=800*a-280,y=360-x*.22+150*b;
+        poly(z>.6?"#203e58":"#2c5369",x,y,x+68,y-32,x+115,y-17,x+64,y+76,x+17,y+41);
+        poly("#85a7bf",x,y,x+68,y-32,x+115,y-17,x+51,y-12);
+      }
+      poly("#dce9ed",-299,387,-186,316,-119,265,49,260,152,239,499,164,502,276,243,271,111,319,-92,305,-198,331);
+      poly("#a5c4d8",-146,303,160,273,430,221,426,291,196,300,110,329);
+      for(let i=0;i<23;i++)fir(169+i*15,253-i*2,(.52+dots[i][1])*(i%3===0?1.45:.97));
+      if(L>=2){
+        local(106,266,.78,()=>{
+          fill("#d55a3e",-67,-67,120,70);poly("#9d392c",6,-66,56,-66,56,3,6,3);
+          poly("#7c3430",-85,-63,-30,-111,28,-111,72,-63);
+          poly(paper,-85,-63,-29,-112,29,-112,74,-63,13,-63,-31,-101);
+          fill("#fff5b1",-42,-46,22,25);fill("#ffb258",19,-44,22,18);light(-31,-35,34)
+        });
+        local(0,-3,1,()=>lighthouse(t))
+      }
+    });
+    poly("#19354d",-1,925,-1,835,136,838,277,886,445,866,805,839,1001,780,1290,748,1620,673,1620,924);
+    for(let i=0;i<39;i++){
+      let x=i*49-t*6, y=858-156*ease(400,1660,x)+dots[i][1]*41,w=27+40*dots[i][2];
+      poly("#34576e",x-w,y,x,y-17,x+w*.52,y-13,x+w,y+42,x+22,y+62,x-24,y+29);
+      poly("#97b2c6",x-w,y,x,y-18,x+w*.52,y-13,x+w,y+11,x+w*.4,y+4,x-8,y-6)
+    }
+    if(L>=3){snow(t)}
+    if(L>=4){
+      alpha(windowed(.4,9.6,t,1.34),()=>{
+        let lift=27*(1-ease(.4,2.4,t));
+        text(data.city==="威海"?"W E I H A I     /     D E C E M B E R     2 0 2 6":"A    L E T T E R     /     D E C E M B E R     2 0 2 6",122,176+lift,19,"#fff6dd",latin,"left",500,1.2);
+        line(paper,2,122,217+lift,187,217+lift);
+        text("寄往明年的海",112,314+lift,110,"#0b3145",serif,"left",800,6,855);
+        text(data.city+"  ·  2026 年最后一个星期日",123,414+lift,32,"#123748",serif,"left",700,3,800);
+      });
+      alpha(windowed(10,19.6,t,1.2),()=>{
+        text(data.memory,115,279+17*(1-ease(10,11.5,t)),60,paper,serif,"left",700,4,902);
+        line("#ffe5ba",2,121,352,227,352);
+        text("十 二 月  二 十 七 日    /    "+data.city,122,401,24,paper,serif,"left",500,2,640)
+      })
+    }
+  }
+  // 02   一架纸飞机。用同一个路径函数计算位置、航迹、三个站点与机头方向。
+  const sheet=surface(1760,1020,()=>{
+    fill(gradient(0,0,1500,850,"#f6e9c8","#fff7db","#e9d6ad"),0,0,1760,1020);
+    const r=rng(26);
+    for(let j=0;j<2800;j++){
+      let x=r()*1780,y=r()*1040;
+      line("#97663618",r()*1.2,x,y,x+2+r()*16,y+r()*3-1.5)
+    }
+    for(let i=0;i<1760;i+=50)fill("#84765823",i,0,1,1020);
+    for(let j=0;j<1020;j+=50)fill("#84765823",0,j,1760,1);
+    function cape(x,y,s,angle){
+      local(x,y,s,()=>{
+        const relief=a=>1+.13*sin(5*a)+.035*cos(12*a)+.022*cos(19*a)+.051*cos(8*a)+.016*cos(34*a);
+        for(let j=27;j>=-7;j--){
+          let p=[];
+          for(let i=0;i<=420;i++){
+            let a=i/420*TAU,d=relief(a)*270+j*11*(1+.16*sin(6*a+j*.035));
+            p.push(d*cos(a)*1.35,d*sin(a))
+          }
+          path(p,true);
+          if(j===0){c.fillStyle="#3b7776";c.fill()}
+          c.strokeStyle=j>0?"#527f753c":"#e1d5ab77";c.lineWidth=j%5===0?1.8:.9;c.stroke()
+        }
+        for(let i=0;i<65;i++){
+          let x=r()*410-205,y=r()*282-140;
+          poly("#e5d3a686",x-4,y,x,y-9,x+4,y);fill("#e5d3a686",x-1,y,2,4)
+        }
+      },angle)
+    }
+    cape(40,935,1.05,-.6);cape(1422,-90,1.17,.2);cape(1610,1092,.96,-.3);cape(895,85,.128,-.8);cape(1024,100,.062,.4);
+    function compass(){
+      [43,61,66,86].forEach(d=>ring(0,0,d,"#315d5a8c",1.3));
+      for(let i=0;i<60;i++)local(0,0,1,()=>line("#315d5a",1,0,63,0,i%5?68:74),TAU*i/60);
+      for(let i=0;i<8;i++)local(0,0,i%2?.51:1,()=>{
+        poly(i===0?red:"#285356",0,-84,-12,0,0,0);poly("#b09768",0,-84,12,0,0,0)
+      },i*PI/4);
+      circle(0,0,7,"#ffedbe");text("N",0,-105,23,"#255354",latin)
+    }
+    local(866,817,.84,compass,-.22);
+    for(let i=0;i<156;i++){
+      const x=r()*1740,y=r()*1000;
+      if((x<430&&y<300)||(x>1160&&y>480)||(x>500&&x<920&&y>380))continue;
+      line("#44796c55",1.3,x-4,y,x+4,y);line("#44796c55",1.3,x,y-4,x,y+4)
+    }
+    for(let i=0;i<8;i++)local(1000+i*84,920,1,()=>{for(let j=0;j<3;j++)line("#8f785383",1.8,-24,j*8,-12,j*8-6,0,j*8,12,j*8-6,24,j*8)},-.1)
+  });
+  function flight(u){
+    const x=-110+u*1830+78*sin(u*TAU*2);
+    const y=458+data.bend*(151*sin(u*TAU*1.65+1.41)+37*sin(u*TAU*3.5))-74*u;
+    return [x,y]
+  }
+  function foldPlane(t){
+    const flex=8*sin(t*3);
+    poly("#975a3b32",-93,-30,137,20,-101,81,-51,33,-66,67,-69,21);
+    poly("#fffefa",-96,-65-flex,113,0,-50,5);
+    poly("#a4bec2",-50,5,113,0,-64,44);
+    poly("#416c71",-64,44,-30,12,113,0);
+    poly("#fffef4",-106,64+flex,113,0,-31,10);
+    poly("#e04b32",-85,-49-flex,-56,-39-flex*.7,-15,3,-33,4);
+    poly("#ee4e37",-84,58+flex*.94,-57,49+flex*.75,3,8,-16,9);
+    line("#46646470",1.6,-96,-65-flex,113,0,-106,64+flex,-31,10,-64,44,-50,5,-96,-65-flex)
+  }
+  function route(t,L){
+    const u=clamp(t/19.5),progress=.012+u*.99;
+    const X=80-118*u,Y=-14+30*sin(u*PI);
+    local(X,Y,1,()=>{
+      c.drawImage(sheet,-80,-55);
+      c.lineCap="round";c.lineJoin="round";
+      function trace(end,color,width,dash){
+        let p=[];for(let i=0;i<end;i+=.002)p.push(...flight(i));p.push(...flight(end));
+        c.setLineDash(dash);line(color,width,...p);c.setLineDash([])
+      }
+      if(L>=2){
+        trace(1,"#1d5c6066",2.5,[7,11]);
+        trace(progress,"#fff7df",9,[]);trace(progress,"#d64930",4.3,[13,10]);
+      }
+      if(L>=3){
+        for(const [j,key] of ["spring","summer","winter"].entries()){
+          let at=[.238,.49,.805][j], [x,y]=flight(at);
+          const k=ease(at-.016,at+.031,progress);
+          circle(x,y,10,"#f8ebce");ring(x,y,11,"#447172",3);
+          alpha(k,()=>{
+            ring(x,y,20,red,2);circle(x,y,8,red);
+            alpha(1-ease(at,at+.09,progress),()=>ring(x,y,25+80*ease(at,at+.09,progress),red,3));
+            let direction=j===1?-1:1;
+            line("#b04431",1.9,x,y+direction*23,x,y+direction*((j===2?152:108)*k));
+            local(x,y+direction*((j===2?210:156)+18*k),k,()=>{
+              let offset=[86,32,19][j];
+              if(L>=4){
+                c.globalAlpha*=ease(at+.027,at+.066,progress);
+                c.save();c.translate(offset,0);
+                const width=Math.min(462,Math.max(262,Array.from(data[key]).length*45+45));
+                fill("#86633422",-width/2+5,-32,width,73);
+                fill("#fff4d7",-width/2,-36,width,72);
+                for(let side of [-1,1]){
+                  for(let idx=0;idx<4;idx++)line(idx%2?"#285963":"#c85038",6,side*(width/2-12),idx*16-30,side*(width/2-5),idx*16-21);
+                }
+                c.restore();
+                text(data[key],offset,0,41,"#0c4145",serif,"center",800,1,420);
+                text(["四 月","八 月","十 二 月"][j],offset,direction*63,22,"#b43b27",sans,"center",700,5);
+              }
+            })
+          });
+        }
+      }
+      if(L>=2){
+        let [x,y]=flight(progress),[nx,ny]=flight(progress+.001);
+        local(x,y,1+.17*sin(t*.75),()=>foldPlane(t),Math.atan2(ny-y,nx-x))
+      }
+    });
+    if(L>=4){
+      text("把这一年，折成纸飞机",95,105,53,"#154752",serif,"left",800,2,760);
+      text("F L I G H T    N °   2 0 2 6      /      "+data.city,99,169,19,"#a4462b",latin,"left",600,1.4,625);
+      local(189,785,1,()=>{
+        ring(0,0,73,paper,3);ring(0,0,65,paper,1);line(paper,1,-63,-17,63,-17);line(paper,1,-63,19,63,19);
+        text("AIR MAIL",0,2,21,paper,latin,"center",700,1.4);
+        text("12.27",0,-36,22,paper,latin);text("2026",0,39,20,paper,latin)
+      },-.22)
+    }
+  }
+  // 03   字体采样。把离屏画布中不透明的像素变成星星的目标坐标。
+  let year="",targets=[];
+  function constellation(){
+    if(year===data.year)return;
+    year=data.year;targets=[];
+    surface(1200,420,()=>{
+      text(year,600,218,395,"#fff","Arial,Helvetica,sans-serif","center",900,18,1110);
+      const pixels=c.getImageData(0,0,1200,420).data,random=rng(1);
+      for(let y=0;y<420;y+=7)for(let x=0;x<1200;x+=7){
+        if(pixels[4*(y*1200+x)+3]<125)continue;
+        targets.push([x+200+random()*3,y+113+random()*3,random(),random(),random(),random(),random()])
+      }
+    })
+  }
+  const lantern=surface(160,202,()=>{
+    const g=gradient(18,0,142,0,"#d94918","#ff9424","#ffe395","#ffae2f","#e24b16");
+    poly(g,20,38,35,27,123,27,141,38,129,151,107,165,47,165,31,151);
+    for(let i=0;i<5;i++)line("#ffefae66",2,21+i*30,38,32+i*24,151);
+    poly("#ffcc58",19,38,37,24,123,24,141,38);
+    poly("#e96017",31,151,129,151,107,166,50,166);
+    c.globalCompositeOperation="lighter";light(80,128,80);light(80,149,32);
+    line("#ffa85d",4,63,168,81,187,99,168);circle(81,182,6,"#fff69b")
+  });
+  function lamp(x,y,s,rot){
+    local(x,y,s,()=>{light(0,6,124);c.drawImage(lantern,-80,-100)},rot)
+  }
+  function firework(x,y,dt,r,i){
+    if(dt<-.85||dt>3.3)return;
+    if(dt<0){let v=1+dt/.85;let cy=mix(715,y,1-pow(1-v,2));line("#ffd795",2,x,cy,x,cy+20);light(x,cy,25);return}
+    let step=1-exp(-dt*1.35);
+    const color=i%2?"#ffd989":"#8fe1fe";
+    alpha(1-ease(0,.42,dt),()=>light(x,y,175));
+    for(let j=0;j<142;j++){
+      let [a,b,z,q,k]=dots[j+i*160],theta=a*TAU,dx=cos(theta)*r*(.36+.64*b),dy=sin(theta)*r*(.36+.64*b);
+      let v=1-exp(-Math.max(0,dt-.26)*1.35);
+      let px=x+dx*step,py=y+dy*step+29*dt*dt;
+      c.globalAlpha=(1-ease(.4,1.5+k*1.62,dt))*(.59+.39*sin(q*130+dt*7));
+      line(color,1.2+z,x+dx*v,y+dy*v+29*pow(Math.max(dt-.26,0),2),px,py);
+      if(j%4===0)light(px,py,9,i%2?warm:cold)
+    }c.globalAlpha=1
+  }
+  function lights(t,L){
+    fill(gradient(0,0,0,700,"#050d24","#0d1e41","#1e3c5c","#b15a49"));
+    for(let i=0;i<420;i++){
+      let [a,b,z,q]=dots[i];let x=a*1600,y=b*665;
+      c.globalAlpha=.29+.39*q+.2*cos(z*9+t*1.7);
+      if(z>.96)spark(x,y,5,"#ffefc7");else circle(x,y,.5+z,"#e7f7ff");
+    }c.globalAlpha=1;
+    const p=[0,738];for(let x=0;x<=1600;x+=4)p.push(x,ridge(x,675,2)+37*sin(.003*x-.73));
+    poly("#0b223a",...p,1600,738);
+    c.drawImage(townNight,-80,256,1800,500);
+    fill(gradient(0,721,0,900,"#1d4661","#112c48","#05142a"),0,721,W,184);
+    for(let i=0;i<1180;i++){
+      let [a,b,z,q,k]=dots[i],x=a*1600+8*sin(q*12+t*2),y=722+188*b*b;
+      let hot=(cos(41*a)+sin(106*a)>.67);
+      if(i<230){circle(a*1600,716-11*q,z*2.6,"#ffc262");if(i%4===0)light(a*1600,716-11*q,11)}
+      c.globalAlpha=(.24+.64*k)*(.8+.2*sin(t*2+q*21))*(1-.66*b);
+      fill(hot?(z>.6?"#ffcf67":"#ff693a"):"#5997b8",x,y,2+z*22,.65+2*b);
+    }c.globalAlpha=1;
+    if(L>=2){
+      c.globalCompositeOperation="lighter";
+      for(let i=0;i<151;i++){
+        let [a,b,z,q,k]=dots[i+348],x=a*1640-30+sin(t*.6+5*q)*19;
+        let y=712-((b*770+t*(8+z*25))%805);
+        c.globalAlpha=(.23+.68*k)*(1-ease(3,8,t)*.77);light(x,y,5+z*14);circle(x,y,.9+1.6*q,"#ffd27b");
+      }c.globalAlpha=1;
+      if(L>=3){
+        [[325,311,2.5,175],[1217,231,4.38,181],[201,206,10,208],[1392,352,11.25,204],[756,170,12.5,215],[283,478,15,158],[1297,210,16.25,251]].forEach(([x,y,start,r],i)=>firework(x,y,t-start,r,i));
+        constellation();
+        for(let i=0;i<targets.length;i++){
+          const [tx,ty,a,b,z,q,k]=targets[i],v=ease(1+z*3.2,7.9+q*1.7,t);
+          const u=ease(15.75+2*a,20.15,t),blink=.75+.25*sin(t*(1.9+q*3)+a*14);
+          let x=mix(85+a*1430,tx,v)+sin(v*6+a*37)*(1-v)*149+u*(a-.5)*360;
+          let y=mix(700-b*118,ty,v)-sin(v*PI)*(105+115*q)-u*500;
+          c.globalAlpha=blink*(.2+.8*v)*ease(z*4,4.9,t);
+          if(i%3===0)light(x,y,(8+12*k)*data.glow);
+          if(i%40===0)spark(x,y,6+7*blink,paper);
+          else circle(x,y,1.15+2.05*k,v>.85&&k>.6?"#fff4ca":"#ffa942")
+        }
+        c.globalAlpha=1
+      }
+      c.globalCompositeOperation="source-over";
+      for(let i=0;i<42;i++){
+        const [a,b,z,q,k]=dots[i+21], side=i%2===0;
+        const x=(side?1:0)*1600+(side?-1:1)*(24+pow(a,1.45)*358)+24*sin(t*.53+q*6);
+        const y=720-((b*805+t*(13+z*37))%808);
+        alpha(clamp((723-y)/51),()=>lamp(x,y,(.036+.16*z)*(1-ease(170,375,abs(x-800)-400)*.1),.15*sin(t+q*8)))
+      }
+      lamp(123+27*sin(t*.43),812-42*t,.62,.11*sin(t*.92));
+      lamp(1448+68*cos(t*.41),935-t*59,.86,.16*cos(t*.66));
+      if(t<8.4)alpha(1-ease(4,8.4,t),()=>lamp(786+48*sin(t*.57),804-101*t,1.05-t*.084,.083*sin(t*1.4)));
+    }
+    if(L>=4){
+      alpha(windowed(.25,5.7,t,.85),()=>{
+        text(data.echo,800,246,54,paper,serif,"center",700,4,1080)
+      });
+      alpha(windowed(8.5,18.7,t,1.16),()=>{
+        text("H A P P Y     N E W     Y E A R",800,108,19,"#ffdb98",latin,"center",500,4);
+        text(data.wish,800,570+14*(1-ease(8.5,10,t)),60,paper,serif,"center",700,3,1060);
+      })
+    }
+  }
+  // 时间轴以秒为单位，预览和离线渲染都调用它。
+  function draw(seconds,layer=4) {
+    const i=Math.min(2,Math.floor(Math.max(seconds,0)/20)),t=seconds-i*20;
+    c.save();c.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);
+    if(i===0)winter(t,layer);if(i===1)route(t,layer);if(i===2)lights(t,layer);
+    fill(noise);
+    if(layer===4){
+      let fade=Math.min(ease(0,i===0?.68:.43,t),1-ease(i===2?18:19.55,20,t));
+      alpha(1-fade,()=>fill("#030710"))
+    }
+    c.restore()
+  }
+  return {draw,data}
+}
+</script>
+<script>/* 每一步包含标题、说明、从 film.js 摘出的核心表达式和定位秒数。 */
+const lessons=[
+ {name:"雪落威海",label:"景深与运动",sub:"用三层画出海边的冬天",pause:3.6,
+  edit:[["city","地点",6,3],["memory","留住一个瞬间",16,14]],knob:["snow","雪量",0,2,0.1,6],
+  steps:[
+   ["画出海天","画渐变天空和远山。用不同长短的线段铺出海面，靠近太阳的线换成金色。","const sunY = 420 + dusk * 137;",3.2],
+   ["点亮灯塔","用多边形拼出灯塔。让光束的横向比例在正负之间来回变化，看起来就像一盏旋转的灯。","let k = cos(t * 1.24 + .25);",6],
+   ["让雪分远近","给每片雪一个深度。近处的雪更大、落得更快。把雪量拉到零，再调回去。","const y = (b * 970 + t * (17 + depth * 105)) % 970 - 35;",7.5],
+   ["写下那个瞬间","前半段亮片名，后半段留下一个具体的瞬间。试着把“雪”换成你亲眼见过的东西。","text(data.memory, 115, 279 + lift, 60, paper);",14]
+  ]},
+ {name:"记忆航线",label:"轨迹与叙事",sub:"用三个瞬间讲一个故事",pause:18.4,
+  edit:[["spring","四月 · 开始",10,6.7],["summer","八月 · 意外",10,11.5],["winter","十二月 · 回应",10,18.4]],knob:["bend","航线起伏",.78,1.08,.01,18.4],
+  steps:[
+   ["铺开手绘海图","用一圈圈不规则的曲线画出岛屿和等深线。整张海图慢慢左移，给纸飞机留出前进的空间。","const X = 80 - 118 * u;",4.3],
+   ["让飞机沿线转弯","取当前位置和前方一小步的位置。看两点连线的方向，机头就会顺着弯道转动。","const angle = Math.atan2(ny - y, nx - x);",9.1],
+   ["沿途埋下三个点","把飞行进度看作 0 到 1。经过三个位置时，分别点亮圆环和引线。","const stops = [.238, .49, .805];",16.5],
+   ["给回忆一个转折","开始、意外、回应，每句只写一个动作。把默认三句换成你的故事，再从头播放这一段。","text(data[key], offset, 0, 41, '#0c4145');",18.4]
+  ]},
+ {name:"灯火成字",label:"粒子与文字",sub:"让星光拼出新年",pause:13.6,
+  edit:[["echo","接住上一幕",16,3.1],["year","点亮四位年份",4,12.7],["wish","写给明年的一句话",16,13.4]],knob:["glow","星光半径",.45,1.6,.05,13],
+  steps:[
+   ["压暗城市","复用开头的城市，换成深蓝夜色。岸边的窗灯和海上倒影留出明暗差。","const sea = 721;",2.4],
+   ["让灯火升空","用同一盏小灯，改变大小、速度和左右摆动。让大的先从近处经过，给画面加上纵深。","const y = 720 - ((b * 805 + t * (13 + z * 37)) % 808);",3.5],
+   ["把年份变成星星","在隐藏画布写年份，每隔 7 像素取一个不透明点。让星星从海边飞到这些位置，拼成年份。","let x = mix(85 + a * 1430, tx, v);",9.9],
+   ["用一句话收尾","让祝福回应前面的故事。最后两秒，画面和音乐一起淡出，给观众留一点时间。","const fade = 1 - ease(18, 20, t);",13.8]
+  ]}
+];
+// 演示四步时，每步看哪几秒。每组长 5 秒。
+const segments=[[1,4,8,12],[1,5,12,14.7],[1,1,5,12.7]];
+</script>
+<script>/* 原创配乐《回信》  D 大调 / 每分钟 96 拍 / 每章 8 小节
+   只用波形、包络和延时合成，无采样文件。返回交错排列的双声道 48 kHz PCM。 */
+function makeMusic() {
+  const rate=48000, length=rate*60, beat=60/96, tau=Math.PI*2;
+  const left=new Float32Array(length),right=new Float32Array(length);
+  let seed=2027;
+  function rand(){return (seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296}
+  const size=32768,table=Float32Array.from({length:size},(_,i)=>Math.sin(tau*i/size));
+  function wave(p){return table[(p|0)&32767]}
+  function note(start,pitch,beats,vol,pan,kind="keys"){
+    const step=size*440*Math.pow(2,(pitch-69)/12)/rate;
+    const n=Math.floor(start*rate*beat), len=Math.min(Math.floor(beats*rate*beat),length-n);
+    const l=vol*Math.sqrt((1-pan)/2),r=vol*Math.sqrt((1+pan)/2);
+    const pad=kind==="pad",bass=kind==="bass",bell=kind==="bell";
+    const attack=Math.floor(rate*(pad?.56:bass?.044:bell?.006:.012));
+    const release=Math.floor(rate*(pad?.94:bass?.22:.32));
+    const decay=Math.exp(-1/rate/(pad?4:bass?1.3:bell?.76:1.01));
+    let env=1;
+    for(let i=0;i<len;i++){
+      const p=step*i;
+      let s=pad?(wave(p*.9984)+.74*wave(p*1.0017)+.27*wave(2*p)):
+        bass?wave(p)+.33*wave(2*p):
+        bell?wave(p)+.36*wave(p*2.005)*env+.22*wave(p*4.016)*env*env:
+        wave(p)+.24*wave(p*.9991)+env*(.37*wave(p*2.001)+.18*wave(p*3.003)+.086*wave(p*4.011)*env);
+      s*=Math.min(1,i/attack,(len-i)/release)*env;
+      left[n+i]+=s*l;right[n+i]+=s*r;env*=decay;
+    }
+  }
+  // 低音、分解和弦、弦乐和高声部依次写入同一条时间轴。
+  const voicings={
+    D:[38,50,57,62,66,69],A:[33,52,57,61,64,71],B:[35,50,54,59,62,66],
+    G:[31,50,55,59,62,69],F:[30,50,57,62,66,69],E:[40,52,55,59,62,66],
+    C:[37,52,57,61,64,69],S:[33,52,57,62,64,69]
+  };
+  const harmony="DCBGFAGSBGDABGEAGABGFA"+ "DD";
+  const tune=[
+    [[.5,69],[1.5,74],[2.5,76],[3,78]], [[.5,76],[2,73]],
+    [[0,74],[1,69],[2,66],[3.5,69]], [[.5,71],[2,69]],
+    [[0,66],[1,69],[2,74],[3.5,78]], [[0,76],[1,73],[2,69]],
+    [[0,71],[1.5,74],[2.5,76],[3,78]], [[0,76],[1,74],[2,69]],
+    [[0,78],[.75,76],[1.5,74],[2.5,71],[3.5,69]], [[0,71],[1.5,74],[2.5,78]],
+    [[0,81],[1,78],[1.5,76],[2,74],[3,78]], [[.5,76],[1.5,73],[3,69]],
+    [[0,71],[1,74],[1.5,76],[2.5,78],[3.5,81]], [[.5,79],[1.5,78],[2.5,74]],
+    [[0,76],[1,74],[2,71],[3,67]], [[0,69],[1.5,73],[2.5,76]],
+    [[0,74],[2,71],[3,69]], [[0,73],[1.5,76],[2,81]],
+    [[0,78],[1,81],[2.5,83],[3.5,81]], [[0,79],[1,78],[2,74],[3,71]],
+    [[0,69],[.5,74],[1.5,76],[2,78],[3,81]], [[0,76],[1,73],[2.5,69],[3,73]],
+    [[0,74],[1.5,69],[2.5,66],[3,69]], [[0,74]]
+  ];
+  for(let b=0;b<24;b++){
+    const t=b*4,notes=voicings[harmony[b]],running=b>=8&&b<16,finale=b>=16;
+    note(t,notes[0],4.1,.18,0,"bass");
+    for(let j=1;j<=5;j++){
+      note(t+.016*j,notes[j],5.43,(b<4?.017:finale?.04:.027),j%2?.57:-.46,"pad");
+    }
+    const pattern=running?[1,3,4,5,2,4,3,5]:finale?[1,2,3,4,5,4,3,2]:[1,0,3,4,2,0,4,0];
+    pattern.forEach((key,j)=>{
+      if(!key||b===23&&j>=3)return;
+      note(t+j/2+rand()*.021,notes[key],2.8,(j%2?.047:.076)*(1-rand()*.15),-.31+rand()*.18);
+    });
+    for(let [dt,key] of tune[b]){
+      note(t+dt,key,3.75,.152,.18);
+      if((dt===0&&b%2===0)||b>=18)note(t+dt+.016,key+12,3,.042,.4,"bell");
+    }
+    if((running||b>=18)&&b<22){
+      for(let j=0;j<8;j++){
+        const base=Math.round((t+j*.5)*beat*rate);let prev=0;
+        for(let k=0;k<6700;k++){
+          const v=rand()-.5,a=k/rate,hit=j===2||j===6;
+          let sample=(v-prev)*Math.exp(-a*46)*(hit?.033:.012);prev=v;
+          if(j%4===0)sample+=.109*Math.sin(tau*(48*a+2*(1-Math.exp(-a*40))))*Math.exp(-a*22);
+          left[base+k]+=sample;right[base+k]+=sample
+        }
+      }
+    }
+  }
+  // 潮声和飞机掠过的风声
+  let low=0,mid=0;
+  for(let i=0;i<length;i++){
+    const sec=i/rate,wind=Math.pow(Math.max(0,Math.sin(tau*(sec/5+.17))),5);
+    const v=rand()-.5;low+=(v-low)*.029;mid+=(v-mid)*.265;
+    let k=(sec<20?.023:sec<40?.012:.007)*(1+wind*2);
+    left[i]+=(mid-low)*k;right[i]+=(mid-low)*k*.83;
+  }
+  for(const [s,pan,g] of [[.235,1,.112],[.469,-1,.103],[.715,1,.064],[.945,-1,.037],[.043,1,.074],[.071,-1,.061]]){
+    let lag=Math.floor(s*rate);
+    for(let i=lag;i<length;i++){
+      if(pan>0)left[i]+=right[i-lag]*g;else right[i]+=left[i-lag]*g
+    }
+  }
+  let peak=.01;
+  for(let i=0;i<length;i++)peak=Math.max(peak,Math.abs(left[i]),Math.abs(right[i]));
+  const out=new Int16Array(length*2);
+  for(let i=0;i<length;i++){
+    const env=Math.min(1,i/(rate*.34),(length-i)/(rate*2));
+    out[i*2]=Math.tanh(left[i]*1.48/peak)*31000*env;out[i*2+1]=Math.tanh(right[i]*1.48/peak)*31000*env
+  }
+  return out
+}
+if(typeof module!=="undefined")module.exports=makeMusic;
+</script>
+<script>/* 无网络、无依赖的 MP4 写入器。只面向本课的 24fps AVC（无 B 帧）和 48kHz 双声道 AAC。
+   一条轨道一个连续数据块。文件小于 4 GB，时间轴使用 48,000 刻度/秒。 */
+const OfflineMP4=(()=>{
+  const bytes=(...a)=>new Uint8Array(a),u16=n=>bytes(n>>8,n),u32=n=>bytes(n>>>24,n>>>16,n>>>8,n);
+  function join(...parts){
+    const r=new Uint8Array(parts.reduce((n,p)=>n+p.length,0));let i=0;
+    for(const p of parts){r.set(p,i);i+=p.length}return r
+  }
+  const ascii=s=>new TextEncoder().encode(s),zeros=n=>new Uint8Array(n);
+  function box(type,...values){
+    let size=8;for(const p of values)size+=p.length;
+    return join(u32(size),ascii(type),...values)
+  }
+  const full=(name,flags,...values)=>box(name,u32(flags),...values);
+  const sampleRate=48000,fps=24,frameTicks=sampleRate/fps;
+  const identity=join(u32(65536),zeros(12),u32(65536),zeros(12),u32(1<<30));
+  const videoConfig={codec:"avc1.420028",width:1920,height:1080,bitrate:10000000,framerate:fps,latencyMode:"realtime",avc:{format:"avc"}};
+  const audioConfig={codec:"mp4a.40.2",sampleRate,numberOfChannels:2,bitrate:192000};
+  function descriptor(tag,...parts){
+    const payload=join(...parts);return join(bytes(tag,payload.length),payload)
+  }
+  function sampleEntry(track){
+    const common=join(zeros(6),u16(1));
+    if(track.video)return box("avc1",common,zeros(16),u16(1920),u16(1080),u32(72*65536),u32(72*65536),u32(0),u16(1),zeros(32),u16(24),u16(65535),box("avcC",track.config));
+    const specific=descriptor(5,track.config||bytes(0x11,0x90));
+    const settings=descriptor(4,bytes(0x40,0x15),zeros(3),u32(256000),u32(192000),specific);
+    const esds=full("esds",0,descriptor(3,u16(2),bytes(0),settings,descriptor(6,bytes(2))));
+    return box("mp4a",common,zeros(8),u16(2),u16(16),zeros(4),u32(sampleRate*65536),esds)
+  }
+  function trak(track,offset,duration){
+    const {video,packets,keys}=track,n=packets.length,step=video?frameTicks:1024;
+    const head=full("tkhd",7,zeros(8),u32(video?1:2),u32(0),u32(duration),zeros(12),u16(video?0:256),u16(0),identity,u32(video?1920*65536:0),u32(video?1080*65536:0));
+    const mdhd=full("mdhd",0,zeros(8),u32(sampleRate),u32(duration),u16(0x55c4),u16(0));
+    const handler=full("hdlr",0,u32(0),ascii(video?"vide":"soun"),zeros(12),ascii(video?"Video\0":"Audio\0"));
+    const type=video?full("vmhd",1,zeros(8)):full("smhd",0,u32(0));
+    const ref=box("dinf",full("dref",0,u32(1),full("url ",1)));
+    const tail=duration-(n-1)*step;
+    const stts=tail===step?full("stts",0,u32(1),u32(n),u32(step)):full("stts",0,u32(2),u32(n-1),u32(step),u32(1),u32(tail));
+    const stbl=box("stbl",full("stsd",0,u32(1),sampleEntry(track)),stts,
+      full("stsc",0,u32(1),u32(1),u32(n),u32(1)),
+      full("stsz",0,u32(0),u32(n),...packets.map(p=>u32(p.length))),
+      full("stco",0,u32(1),u32(offset)),video?full("stss",0,u32(keys.length),...keys.map(u32)):zeros(0));
+    return box("trak",head,box("mdia",mdhd,handler,box("minf",type,ref,stbl)))
+  }
+  function pack(video,audio,duration){
+    const ftyp=box("ftyp",ascii("isom"),u32(512),ascii("isomiso2avc1mp41"));
+    const head=full("mvhd",0,zeros(8),u32(sampleRate),u32(duration),u32(65536),u16(256),zeros(10),identity,zeros(24),u32(3));
+    const size=v=>v.packets.reduce((sum,p)=>sum+p.length,0);
+    const vl=size(video),al=audio?size(audio):0;
+    const moov=offset=>box("moov",head,trak(video,offset,duration),audio?trak(audio,offset+vl,duration):zeros(0));
+    const meta=moov(ftyp.length+moov(0).length+8);
+    return new Blob([ftyp,meta,u32(8+vl+al),ascii("mdat"),...video.packets,...(audio?.packets||[])],{type:"video/mp4"})
+  }
+  async function supported(audio){
+    try{
+      return !!window.VideoEncoder&&(await VideoEncoder.isConfigSupported(videoConfig)).supported&&
+        (!audio||!!window.AudioEncoder&&(await AudioEncoder.isConfigSupported(audioConfig)).supported)
+    }catch{return false}
+  }
+  async function render({settings,from,duration,audio,progress,cancelled}){
+    const total=duration*fps,ticks=duration*sampleRate;
+    const video={video:true,packets:[],keys:[],last:-Infinity},music={video:false,packets:[],keys:[]};
+    let failed=null,ve,ae;
+    function collect(track){
+      return {error:e=>{failed=e},output(chunk,meta){
+        if(meta?.decoderConfig?.description)track.config=new Uint8Array(meta.decoderConfig.description);
+        if(track.video&&track.last>=chunk.timestamp)failed=Error("编码器重排了画面，请使用兼容模式。");
+        track.last=chunk.timestamp;
+        if(chunk.type==="key"&&track.video)track.keys.push(track.packets.length+1);
+        const data=new Uint8Array(chunk.byteLength);chunk.copyTo(data);track.packets.push(data)
+      }}
+    }
+    const canvas=document.createElement("canvas");canvas.width=1920;canvas.height=1080;
+    const scene=makeFilm(canvas,settings);
+    const tick=()=>new Promise(resolve=>setTimeout(resolve,1));
+    try{
+      if(audio){
+        progress(0,"正在合成配乐");await tick();
+        const samples=makeMusic().slice(from*sampleRate*2,(from*sampleRate+ticks)*2);
+        for(let j=0;j<ticks;j++){
+          const gain=Math.min(1,j/(sampleRate*.18),(ticks-j)/(sampleRate*.45));
+          samples[2*j]*=gain;samples[2*j+1]*=gain
+        }
+        ae=new AudioEncoder(collect(music));ae.configure(audioConfig);
+        for(let j=0;j<ticks;j+=1024){
+          if(cancelled())return;
+          const arr=new Int16Array(2048);arr.set(samples.subarray(j*2,j*2+2048));
+          const chunk=new AudioData({format:"s16",sampleRate,numberOfFrames:1024,numberOfChannels:2,timestamp:Math.round(j*1e6/sampleRate),data:arr});
+          ae.encode(chunk);chunk.close();
+          while(ae.encodeQueueSize>45&&!failed&&!cancelled())await tick()
+          if(failed)throw failed
+        }
+        await ae.flush();if(failed)throw failed;
+        const n=Math.ceil(ticks/1024);
+        if(music.packets.length<n)throw Error("音频帧数不足");
+        music.packets=music.packets.slice(0,n)
+      }
+      ve=new VideoEncoder(collect(video));ve.configure(videoConfig);
+      for(let i=0;i<total;i++){
+        if(cancelled())return;
+        scene.draw(from+i/fps,4);
+        const frame=new VideoFrame(canvas,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});
+        ve.encode(frame,{keyFrame:i%48===0});frame.close();
+        if(i%6===0){progress(i/total,"逐帧生成 "+i+" / "+total+" 帧",canvas);await tick()}
+        while(ve.encodeQueueSize>8&&!failed&&!cancelled())await tick()
+        if(failed)throw failed
+      }
+      await ve.flush();if(failed)throw failed;
+      if(!video.config||video.packets.length!==total||video.keys[0]!==1)throw Error("画面帧数校验未通过");
+      return pack(video,audio?music:null,ticks)
+    }finally{
+      for(const encoder of [ve,ae])if(encoder&&encoder.state!=="closed")encoder.close()
+    }
+  }
+  return {supported,render}
+})()
+</script>
+<script>// 单文件离线播放器。预览、试片和成片共用 makeFilm 的时间轴。
+const get=id=>document.getElementById(id), screenCanvas=get("screen");
+const story=JSON.parse(get("defaults").textContent);
+const engine=makeFilm(screenCanvas,story),values=engine.data;
+let index=0,position=3.6,layer=4,playing=false,editing=false,muted=false,stopAt=60;
+let context,score,speaker,source,clockStart=0,origin=0,job=null,loop=0,serial=0,pcm=null;
+const warmup=()=>{if(!pcm&&!score)pcm=makeMusic()};
+if(window.requestIdleCallback)requestIdleCallback(warmup);else setTimeout(warmup,250);
+const fmt=t=>"0"+Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0");
+const say=s=>{get("status").textContent=s};
+function display(){
+  engine.draw(position,layer);get("scrub").value=position;get("now").textContent=fmt(position);
+  if(job)get("recstatus").textContent="720p 兼容录制　"+Math.floor(position-origin)+" / "+Math.round(stopAt-origin)+" 秒　请保持本页可见"
+}
+function statusPlay(){
+  get("play").textContent=playing?"Ⅱ":"▶";
+  get("play").setAttribute("aria-label",playing?"暂停":"播放");
+  get("sound").textContent=muted?"音乐关":"音乐开";
+}
+function hush(){
+  if(source){try{source.stop()}catch{}source.disconnect();source=null}
+}
+function pause(){
+  serial++;playing=false;cancelAnimationFrame(loop);hush();statusPlay()
+}
+function setupAudio(){
+  if(!context){
+    context=new (window.AudioContext||window.webkitAudioContext)({sampleRate:48000});
+    speaker=context.createGain();speaker.gain.value=muted?0:.76;speaker.connect(context.destination);
+  }
+  if(!score){
+    warmup();score=context.createBuffer(2,48000*60,48000);
+    for(let k=0;k<2;k++){
+      const channel=score.getChannelData(k);
+      for(let i=0;i<channel.length;i++)channel[i]=pcm[2*i+k]/32768
+    }
+    pcm=null
+  }
+  return context.resume()
+}
+function playAudio(from,to,destination){
+  source=context.createBufferSource();source.buffer=score;
+  const level=context.createGain(),at=context.currentTime;
+  level.gain.setValueAtTime(0,at);
+  level.gain.linearRampToValueAtTime(1,at+Math.min(.12,(to-from)*.25));
+  level.gain.setValueAtTime(1,at+Math.max((to-from)*.6,to-from-.36));
+  level.gain.linearRampToValueAtTime(0,at+to-from);
+  source.connect(level);level.connect(speaker);if(destination)level.connect(destination);
+  source.start(at,from,to-from)
+}
+function seek(t,resetLayer=false){
+  if(job)return;
+  pause();position=t;
+  const next=Math.min(2,Math.floor(position/20));
+  if(next!==index||resetLayer){
+    index=next;layer=4;build()
+  }
+  display()
+}
+function tick(){
+  if(!playing)return;
+  position=Math.min(stopAt,origin+(performance.now()-clockStart)/1000);
+  let next=Math.min(2,Math.floor((position===stopAt?position-.0001:position)/20));
+  if(index!==next){index=next;layer=4;build()}
+  if(position>=stopAt){
+    position=stopAt-.001;display();pause();
+    if(job)job.rec.stop();
+    else if(stopAt<60){position=index*20+lessons[index].pause;display()}
+    else {position=60;get("now").textContent=fmt(60)}
+    return
+  }
+  display();loop=requestAnimationFrame(tick)
+}
+async function run(from=position,to=layer===4?60:(index+1)*20,recording=null){
+  if(job)return;
+  pause();let id=serial;
+  if(from>=to-.05)from=to===60?0:index*20;
+  try{await setupAudio()}catch(e){
+    if(recording&&recording.audio){say("浏览器无法启动声音，请换用桌面 Chrome 或 Edge。");return}
+    say("声音未开启，当前仅播放画面。")
+  }
+  if(id!==serial)return;
+  position=origin=from;stopAt=to;
+  if(index!==Math.floor(from/20)){index=Math.floor(from/20);build()}
+  display();
+  let dest;
+  if(recording){
+    try{
+      const stream=screenCanvas.captureStream(24);
+      if(recording.audio){dest=context.createMediaStreamDestination();stream.addTrack(dest.stream.getAudioTracks()[0])}
+      const rec=new MediaRecorder(stream,{mimeType:recording.mime,videoBitsPerSecond:7500000,audioBitsPerSecond:192000});
+      const state=job={rec,drop:false,parts:[],stream};
+      rec.ondataavailable=e=>{if(e.data.size)state.parts.push(e.data)};
+      rec.onerror=()=>{state.drop=true;say("录制失败，请在桌面 Chrome 或 Edge 重试。");pause()};
+      rec.onstop=()=>{
+        state.stream.getTracks().forEach(track=>track.stop());
+        lock(false);job=null;
+        if(!state.drop&&state.parts.length){
+          const ext=rec.mimeType.includes("mp4")?"mp4":"webm",name="我的跨年电影-"+recording.duration+"s."+ext;
+          download(new Blob(state.parts,{type:rec.mimeType}),name,true);
+        }
+        position=from+Math.min(recording.duration-1,recording.duration*.6);
+        index=Math.min(2,Math.floor(position/20));build();display()
+      };
+      rec.start(1000);lock(true);
+    }catch(e){
+      if(job)job.stream.getTracks().forEach(t=>t.stop());
+      lock(false);job=null;say("录制未启动。请在桌面 Chrome 或 Edge 打开本页重试。");return
+    }
+  }
+  if(score&&context.state==="running")playAudio(from,to,dest);
+  clockStart=performance.now();playing=true;statusPlay();tick()
+}
+function lock(active){
+  get("recbar").hidden=!active;
+  document.querySelectorAll("main button:not(#cancel), main input").forEach(b=>b.disabled=active);
+  if(active)say("")
+}
+function toggle(){
+  if(job)return;if(playing)pause();else run()
+}
+function jump(n){
+  if(job)return;pause();index=n;layer=4;position=n*20+lessons[n].pause;build();display()
+}
+function build(){
+  const item=lessons[index];
+  document.querySelectorAll(".chapter").forEach((b,i)=>b.setAttribute("aria-pressed",i===index));
+  get("intro").textContent=item.sub;
+  get("steps").replaceChildren();
+  item.steps.forEach(([title,note,code,spot],j)=>{
+    const active=layer===j+1;const el=document.createElement("div");el.className="step"+(active?" active":"");
+    el.innerHTML=`<button aria-expanded="${active}"><span class="num">0${j+1}</span>${title}<span class="push">${active?"−":"+"}</span></button>`;
+    if(active){
+      for(const [tag,val] of [["p",note],["code",code]]){
+        const k=document.createElement(tag);k.textContent=val;el.append(k)
+      }
+    }
+    el.querySelector("button").onclick=()=>{
+      if(job)return;pause();layer=j+1;position=index*20+spot;build();display();
+      get("steps").children[j].querySelector("button").focus({preventScroll:true})
+    };
+    get("steps").append(el)
+  });
+  const fields=get("fields");fields.replaceChildren();
+  function focus(spot){if(job)return;pause();position=index*20+spot;display()}
+  item.edit.forEach(([key,label,limit,spot])=>{
+    const caption=document.createElement("label"),textbox=document.createElement("input");
+    textbox.id="field-"+key;caption.htmlFor=textbox.id;caption.textContent=label;
+    textbox.type="text";textbox.maxLength=limit;textbox.value=values[key];textbox.autocomplete="off";
+    if(key==="year")textbox.inputMode="numeric";
+    textbox.onfocus=()=>focus(spot);
+    textbox.oninput=()=>{
+      if(key==="year")textbox.value=textbox.value.replace(/\D/g,"").slice(0,4);
+      values[key]=textbox.value;focus(spot)
+    };
+    textbox.onblur=()=>{if(key==="year"&&textbox.value.length!==4){values.year=textbox.value=DEFAULTS.year;display()}};
+    fields.append(caption,textbox)
+  });
+  const [key,label,min,max,step,spot]=item.knob;
+  const el=document.createElement("div");
+  el.innerHTML=`<label for="amount">${label}<output id="value">${values[key]}</output></label><input type="range" id="amount" min="${min}" max="${max}" step="${step}" value="${values[key]}">`;
+  fields.append(el);
+  get("amount").oninput=e=>{values[key]=Number(e.target.value);get("value").value=values[key];focus(spot)};
+  if(job)lock(true)
+}
+function panel(on){
+  if(job)return;pause();editing=on;layer=4;
+  get("teach").setAttribute("aria-pressed",!on);get("edit").setAttribute("aria-pressed",on);
+  get("how").hidden=on;get("custom").hidden=!on;
+  jump(index)
+}
+let lastUrl="";
+function download(blob,name,keep=false){
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
+  if(keep){
+    if(lastUrl)URL.revokeObjectURL(lastUrl);lastUrl=a.href;
+    say("导出完成。若没有自动下载，");a.id="saveLink";a.textContent="点这里保存视频";get("status").append(a)
+  }else setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+  a.click()
+}
+lessons.forEach((l,i)=>{
+  const b=document.createElement("button");b.className="chapter";
+  b.innerHTML=`<span class="mono">0${i+1}</span>${l.name} <small>${fmt(i*20)} – ${fmt(i*20+20)}</small>`;
+  b.onclick=()=>jump(i);get("chapters").append(b)
+});
+get("scrub").oninput=e=>seek(Number(e.target.value));
+get("guide").onclick=()=>{pause();get("help").showModal()};
+get("all").onclick=()=>{jump(0);run(0,60)};
+get("part").onclick=()=>{jump(index);run(index*20,index*20+20)};
+screenCanvas.onclick=get("play").onclick=toggle;
+get("sound").onclick=()=>{muted=!muted;if(speaker)speaker.gain.value=muted?0:.76;statusPlay()};
+async function fullscreen(){try{if(document.fullscreenElement)await document.exitFullscreen();else await get("stage").requestFullscreen()}catch{say("当前浏览器无法进入全屏，请用桌面 Chrome 或 Edge 打开。")}}
+get("full").onclick=fullscreen;
+get("edit").onclick=get("try").onclick=()=>panel(true);get("teach").onclick=()=>panel(false);
+get("reset").onclick=()=>{
+  const item=lessons[index];for(const [key] of [...item.edit,item.knob])values[key]=DEFAULTS[key];jump(index)
+};
+get("save").onclick=()=>{
+  pause();
+  const doc=document.documentElement.cloneNode(true);
+  doc.querySelector("#defaults").textContent=JSON.stringify(values).replaceAll("<","\\u003c");
+  ["chapters","fields","status","steps"].forEach(id=>doc.querySelector("#"+id).replaceChildren());
+  doc.querySelector("#how").hidden=false;doc.querySelector("#custom").hidden=true;
+  doc.querySelector("#teach").setAttribute("aria-pressed","true");doc.querySelector("#edit").setAttribute("aria-pressed","false");
+  download(new Blob(["<!doctype html>\n"+doc.outerHTML],{type:"text/html;charset=utf-8"}),"我的跨年电影.html")
+};
+get("source").onclick=()=>download(new Blob([get("filmSource").textContent],{type:"text/javascript;charset=utf-8"}),"film.js");
+get("download").onclick=()=>{pause();get("options").showModal()};
+get("start").onclick=async()=>{
+  get("options").close();
+  if(job)return;
+  const duration=Number(get("duration").value),audio=get("withMusic").checked;
+  let from=duration===60?0:index*20;
+  if(duration===10)from+=[3,9,8][index];
+  layer=4;build();pause();
+  const marker=serial;
+  if(get("quality").value==="offline"&&await OfflineMP4.supported(audio)){
+    if(marker!==serial)return;
+    const state=job={offline:true,drop:false};
+    lock(true);get("recstatus").textContent="准备画面…";
+    try{
+      const blob=await OfflineMP4.render({settings:values,from,duration,audio,cancelled:()=>state.drop,
+        progress:(ratio,hint,frame)=>{
+          get("recstatus").textContent=hint+"　"+Math.floor(100*ratio)+"%";
+          if(frame){
+            screenCanvas.getContext("2d").drawImage(frame,0,0,1280,720);
+            get("scrub").value=from+duration*ratio;get("now").textContent=fmt(from+duration*ratio)
+          }
+        }});
+      if(!state.drop&&blob)download(blob,"我的跨年电影-"+duration+"s.mp4",true)
+    }catch(err){console.warn(err);say("高清编码未完成，请改用兼容录制，或使用随附的渲染脚本。")}
+    finally{job=null;lock(false);display()}
+    return
+  }
+  if(marker!==serial)return;
+  const mime=window.MediaRecorder&&["video/mp4;codecs=avc1.42002a,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm"].find(s=>MediaRecorder.isTypeSupported(s));
+  if(!mime||!screenCanvas.captureStream){say("当前浏览器没有可用的录制格式，请换桌面 Chrome 或 Edge。");return}
+  run(from,from+duration,{duration,mime,audio})
+};
+get("cancel").onclick=()=>{if(job){job.drop=true;pause();if(!job.offline)job.rec.stop();say("导出已取消。")}};
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&job&&!job.offline){get("cancel").click();say("页面切到后台，已停止录制以免掉帧。请保持窗口可见后重试。")}});
+document.addEventListener("keydown",e=>{
+  if(job||e.target.matches("input,textarea,select")||document.querySelector("dialog[open]")||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key===" "){e.preventDefault();toggle()}
+  if(e.key.toLowerCase()==="f")fullscreen();
+  if(["1","2","3"].includes(e.key))jump(Number(e.key)-1)
+});
+build();display();statusPlay()
+</script>
+</body></html>

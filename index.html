@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>12.27 威海站 · 跨年短片创作百宝箱｜提示词 &amp; 算力 &amp; 现成网页</title>
+<style>
+  :root {
+    --paper: #f3ede6;
+    --paper-card: #faf6f0;
+    --paper-deep: #e8dfd5;
+    --ink: #220d0a;
+    --ink-soft: #563a35;
+    --ink-muted: #7b605a;
+    --cinnabar: #b34a3c;
+    --night-card: #22120f;
+    --line-strong: #a89288;
+    --ok: #256d46;
+    --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", Georgia, serif;
+    --sans: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+    --mono: "SF Mono", "IBM Plex Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; background: var(--paper); color: var(--ink); font-family: var(--sans); }
+  body { min-height: 100vh; line-height: 1.6; padding-bottom: 80px; }
+  .hero {
+    background: radial-gradient(circle at 82% 18%, rgba(212,136,42,.22), transparent 46%),
+                linear-gradient(180deg, #150907 0%, #24100c 100%);
+    color: #f6efe8; padding: 28px 20px 26px; border-bottom: 3px solid var(--cinnabar);
+  }
+  .sprocket {
+    max-width: 1140px; margin: 0 auto 16px; display: flex; justify-content: space-between; align-items: center;
+    font-family: var(--mono); font-size: 12px; letter-spacing: .14em; color: rgba(246,239,232,.62);
+    border-bottom: 1px dashed rgba(246,239,232,.18); padding-bottom: 10px; flex-wrap: wrap; gap: 8px;
+  }
+  .hero-inner { max-width: 1140px; margin: 0 auto; display: grid; grid-template-columns: 1.35fr 1fr; gap: 24px; align-items: end; }
+  .hero h1 { font-family: var(--serif); font-size: clamp(28px, 4vw, 44px); line-height: 1.14; font-weight: 800; }
+  .hero h1 span { color: #f3b562; }
+  .hero-sub { margin-top: 10px; font-size: 15px; color: rgba(246,239,232,.84); max-width: 620px; }
+  .hero-tips {
+    background: rgba(255,255,255,.06); border: 1px solid rgba(243,181,98,.35);
+    border-left: 4px solid #f3b562; padding: 12px 15px; border-radius: 6px; font-size: 13.5px; line-height: 1.55;
+  }
+  .hero-tips b { color: #ffd089; }
+  .nav-bar {
+    position: sticky; top: 0; z-index: 50; background: rgba(243,237,230,.94); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line-strong);
+  }
+  .nav-inner { max-width: 1140px; margin: 0 auto; padding: 10px 20px; display: flex; gap: 10px; overflow-x: auto; align-items: center; }
+  .nav-link {
+    text-decoration: none; color: var(--ink); font-weight: 700; font-size: 14px;
+    padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line-strong);
+    background: var(--paper-card); white-space: nowrap; transition: all .15s ease;
+  }
+  .nav-link:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .nav-note { margin-left: auto; font-family: var(--mono); font-size: 12px; color: var(--ink-muted); white-space: nowrap; }
+  .wrap { max-width: 1140px; margin: 0 auto; padding: 0 20px; }
+  .sec { padding-top: 38px; }
+  .sec-head {
+    display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 10px;
+    border-bottom: 2px solid var(--ink); padding-bottom: 10px; margin-bottom: 20px;
+  }
+  .sec-num { font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--cinnabar); letter-spacing: .12em; }
+  .sec-title { font-family: var(--serif); font-size: clamp(22px, 2.6vw, 30px); font-weight: 800; }
+  .sec-desc { font-size: 14px; color: var(--ink-soft); }
+  .gift-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .card {
+    background: var(--paper-card); border: 1px solid var(--line-strong);
+    border-top: 3px solid var(--cinnabar); border-radius: 8px; padding: 18px;
+    display: flex; flex-direction: column; gap: 11px;
+  }
+  .card-tag { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--cinnabar); letter-spacing: .08em; }
+  .card h3 { font-family: var(--serif); font-size: 20px; line-height: 1.25; }
+  .card p, .card li { font-size: 14px; color: var(--ink-soft); }
+  .card ol, .card ul { padding-left: 18px; display: flex; flex-direction: column; gap: 5px; }
+  .copy-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: var(--paper-deep); border: 1px solid var(--line-strong);
+    padding: 7px 10px; border-radius: 6px; font-family: var(--mono); font-size: 12.5px;
+  }
+  .copy-row code { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); font-weight: 600; }
+  .btn {
+    appearance: none; border: 1px solid var(--ink); background: var(--ink); color: var(--paper);
+    font-family: var(--sans); font-size: 13px; font-weight: 700; padding: 7px 13px;
+    border-radius: 5px; cursor: pointer; white-space: nowrap; text-decoration: none;
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px; transition: transform .08s ease, background .15s ease;
+  }
+  .btn:hover { background: var(--cinnabar); border-color: var(--cinnabar); }
+  .btn:active { transform: scale(.98); }
+  .btn.btn-sm { padding: 4px 10px; font-size: 12px; }
+  .btn.btn-ghost { background: transparent; color: var(--ink); }
+  .btn.btn-ghost:hover { background: var(--ink); color: var(--paper); }
+  .btn.is-copied { background: var(--ok) !important; border-color: var(--ok) !important; color: #fff !important; }
+  .warn-strip {
+    margin-top: 4px; padding: 9px 12px; background: rgba(179,74,60,.09);
+    border-left: 3px solid var(--cinnabar); font-size: 13px; color: var(--ink); border-radius: 0 5px 5px 0;
+  }
+  .works-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 15px; }
+  .work-card {
+    background: var(--night-card); color: #f5eee6; border: 1px solid #472b25;
+    border-radius: 8px; overflow: hidden; display: flex; flex-direction: column;
+  }
+  .work-thumb {
+    width: 100%; aspect-ratio: 16/10; background: #0e0706; overflow: hidden;
+    border-bottom: 1px solid #3c231e; display: grid; place-items: center;
+  }
+  .work-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+  .work-fallback { padding: 14px; text-align: center; font-family: var(--serif); font-size: 16px; color: #f3b562; }
+  .work-body { padding: 13px 14px 15px; display: flex; flex-direction: column; gap: 7px; flex: 1; }
+  .work-tag { font-family: var(--mono); font-size: 11.5px; color: #f3b562; }
+  .work-title { font-family: var(--serif); font-size: 17px; font-weight: 700; line-height: 1.3; }
+  .work-desc { font-size: 13px; color: rgba(245,238,230,.76); line-height: 1.48; flex: 1; }
+  .work-act { margin-top: 6px; display: flex; gap: 8px; }
+  .work-act .btn { width: 100%; background: #f3b562; color: #1b0b08; border-color: #f3b562; }
+  .work-act .btn:hover { background: #ffd089; border-color: #ffd089; }
+  .customizer {
+    background: var(--paper-deep); border: 1px solid var(--line-strong); border-radius: 8px;
+    padding: 15px 18px; margin-bottom: 18px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; align-items: end;
+  }
+  .customizer-head { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .customizer label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; color: var(--ink); }
+  .customizer input {
+    padding: 8px 11px; border: 1px solid var(--line-strong); border-radius: 5px;
+    background: var(--paper-card); font-family: var(--sans); font-size: 14px; color: var(--ink);
+  }
+  .prompt-list { display: flex; flex-direction: column; gap: 16px; }
+  .prompt-card {
+    background: var(--paper-card); border: 1px solid var(--line-strong); border-radius: 8px;
+    padding: 18px 20px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .prompt-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap; }
+  .prompt-badge {
+    display: inline-block; font-family: var(--mono); font-size: 12px; font-weight: 700;
+    color: var(--paper); background: var(--cinnabar); padding: 3px 9px; border-radius: 4px; margin-bottom: 5px;
+  }
+  .prompt-title { font-family: var(--serif); font-size: 21px; font-weight: 800; }
+  .prompt-who { font-size: 13.5px; color: var(--ink-soft); margin-top: 2px; }
+  .prompt-pre {
+    background: #1b110f; color: #f4ece4; font-family: var(--mono); font-size: 13px;
+    line-height: 1.65; padding: 14px 16px; border-radius: 6px; white-space: pre-wrap;
+    word-break: break-word; max-height: 210px; overflow-y: auto; border: 1px solid #3a2420;
+  }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .style-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 6px; }
+  .chip {
+    text-align: left; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 6px;
+    background: var(--paper-card); cursor: pointer; transition: border-color .15s ease, background .15s ease;
+  }
+  .chip:hover { border-color: var(--cinnabar); background: #fff; }
+  .chip b { display: block; font-family: var(--serif); font-size: 15px; color: var(--ink); }
+  .chip span { display: block; font-size: 12.5px; color: var(--ink-soft); margin-top: 2px; }
+  #toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--ok); color: #fff; padding: 10px 20px; border-radius: 999px;
+    font-weight: 700; font-size: 14px; box-shadow: 0 10px 28px rgba(0,0,0,.28);
+    opacity: 0; pointer-events: none; transition: all .2s ease; z-index: 100;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  @media (max-width: 920px) {
+    .hero-inner, .gift-grid, .two-col, .customizer { grid-template-columns: 1fr; }
+    .works-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 560px) {
+    .works-grid, .style-chips { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="sprocket">
+    <span>WAYTOAGI 第 30 期 AI 切磋大会 · 威海站</span>
+    <span>2026.12.27 · 威海国际人才港（智慧谷 A2 一楼）</span>
+    <span>OPENDEV · OIIOII · PIXVERSE V7 · HAPPYSHRIMP 2.0</span>
+  </div>
+  <div class="hero-inner">
+    <div>
+      <h1>跨年短片<span>创作百宝箱</span></h1>
+      <p class="hero-sub">不用在微信群里翻聊天记录。领三样免费礼包、复制 WorkBuddy 接入地址、挑五个题目的提示词、写新年歌、或者直接打开我们提前做好的现成网页改字导出，全在这一页。</p>
+    </div>
+    <div class="hero-tips">
+      <b>动手前先看这 3 条，少走弯路：</b><br>
+      1. 连好现场 Wi-Fi 后<b>先关掉科学上网（梯子）</b>，不然官方签到页容易打不开。<br>
+      2. 打开赛事站看不到「我的福利」时，<b>先点左上角「提交作品」登录</b>，按钮就出来了。<br>
+      3. 16:45 导出后去电脑<b>「下载」文件夹交 .mp4 视频</b>（别发 .html 网页，30 秒半成品也收！）。
+    </div>
+  </div>
+</header>
+
+<nav class="nav-bar">
+  <div class="nav-inner">
+    <a class="nav-link" href="#sec-gifts">01 领礼包 &amp; 配算力</a>
+    <a class="nav-link" href="#sec-formulas">02 提示词公式 &amp; 自动剪辑</a>
+    <a class="nav-link" href="#sec-works">03 现成网页（9 套直接改）</a>
+    <a class="nav-link" href="#sec-prompts">04 五个题目提示词</a>
+    <a class="nav-link" href="#sec-music">05 写歌 · 改画面 · 手机剪映</a>
+    <span class="nav-note">点任意按钮即可一键复制</span>
+  </div>
+</nav>
+
+<main class="wrap">
+  <section class="sec" id="sec-gifts">
+    <div class="sec-head">
+      <div>
+        <div class="sec-num">STEP 01 · FREE CREDITS &amp; SETUP</div>
+        <h2 class="sec-title">三样免费礼包：领取入口与 1 分钟接入参数</h2>
+      </div>
+      <div class="sec-desc">全部国内网络直连，不用开梯子</div>
+    </div>
+    <div class="gift-grid">
+      <div class="card">
+        <div class="card-tag">礼包 1 · OPENDEV（12.27–12.29 有效）</div>
+        <h3>200 美元创作算力</h3>
+        <ol>
+          <li>打开赛事站，点左上角<b>「提交作品」</b>登录，进<b>「我的福利」</b>填你的 <b>QQ 或 163 邮箱</b>（别填收不到信的 Gmail）。</li>
+          <li>用<b>一字不差的同一个邮箱</b>打开 <code>credits.next-router.org/login</code> 登录（别搜错同名站） → 点「活动邀请 → 加入活动 → 创建 API Key」。</li>
+          <li>装了 WorkBuddy 的：左下角 <b>设置 → 模型 → 添加模型 → 选 Custom</b>，点下面一键复制填进去：</li>
+        </ol>
+        <div class="copy-row"><code>https://api.openai-next.com/v1</code><button class="btn btn-sm" data-copy="https://api.openai-next.com/v1">复制接口地址</button></div>
+        <div class="copy-row"><code>claude-opus-5-5</code><button class="btn btn-sm" data-copy="claude-opus-5-5">复制 Claude 模型名</button></div>
+        <div class="copy-row"><code>gpt-6.3-astra</code><button class="btn btn-sm" data-copy="gpt-6.3-astra">复制 GPT 模型名</button></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:2px">
+          <a class="btn btn-ghost btn-sm" href="https://hackathon.waytoagi.com/c/qiecuo-202612#my-benefits" target="_blank" rel="noopener">① 去赛事站填邮箱 ↗</a>
+          <a class="btn btn-sm" href="https://credits.next-router.org/login" target="_blank" rel="noopener">② OpenDev 登录领 Key ↗</a>
+          <a class="btn btn-ghost btn-sm" href="https://labs.next-router.org/" target="_blank" rel="noopener">NextLabs 免安装网页版 ↗</a>
+        </div>
+        <div class="warn-strip"><b>防封号红线</b>：拿来写代码最耐用，别在里面跑昂贵视频；Key 只存自己电脑，<b>严禁发群或接入任何中转</b>！</div>
+      </div>
+
+      <div class="card">
+        <div class="card-tag">礼包 2 · OIIOII 视频平台（今天 18:00 截止）</div>
+        <h3>1 个月视频会员（1,000+ 盒饭）</h3>
+        <ol>
+          <li>打开 <b>oiioii.tv</b> 用手机号注册登录。</li>
+          <li>点右上角头像，<b>第一行显示的手机号 / 邮箱 / 字符就是你的个人 UID</b>，复制后回赛事站「我的福利」点绿色<b>「填 UID」</b>提交（后台实时批量开通）。</li>
+          <li><b>省积分拍法</b>：先传照片或生图定住人物 → <b>先选 480p 试动作</b> → 挑中满意的 3 段再点「超清」！</li>
+        </ol>
+        <div class="warn-strip">
+          <b>模型怎么选</b>：真人家庭选最便宜的 <b>HappyWan</b> · 动画绘本选 <b>可灵 4.5</b> · 冲 2,000 元现金奖直接选内置 <b>PixVerse V7</b>（不用去海外官网）· <b>慎点高耗 Seedance 2.6</b>！
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:auto">
+          <a class="btn btn-sm" href="https://www.oiioii.tv/zh/" target="_blank" rel="noopener">打开 OIIOII 网页端 ↗</a>
+          <a class="btn btn-ghost btn-sm" href="https://www.oiioii.tv/mcp-cli" target="_blank" rel="noopener">接进 WorkBuddy 自动拍片 ↗</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-tag">礼包 3 · HAPPYSHRIMP 2.0 快乐虾米</div>
+        <h3>8 首 AI 原创音乐额度</h3>
+        <ol>
+          <li>点下方社区专属链接，用手机号注册即领 <b>320 积分</b>（40 积分/首，够写 8 首歌；底栏默认「2 首」扣 80 分，想省积分可切「1 首」，<b>积分 24 小时有效</b>）。</li>
+          <li><b>试听一定戴耳机</b>！建议先花 5 分钟把歌写出来，下载成 <b>.mp3</b>，再配进画面里。</li>
+          <li><b>冲 2,000 元现金奖必做</b>：顺手复制你这首歌的<b>原曲网页链接</b>，交全国赛时意向填<b>「声」</b>并贴进创作说明（不用发社交媒体也能参评 5×2,000 元大奖）！</li>
+        </ol>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:auto">
+          <a class="btn btn-sm" href="https://www.happyshrimp.cn/?utm_source=tencent&utm_campaign=waytoagi" target="_blank" rel="noopener">领 320 积分开始写歌 ↗</a>
+          <a class="btn btn-ghost btn-sm" href="#sec-music">去抄写歌提示词 ↓</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="sec-formulas">
+    <div class="sec-head">
+      <div>
+        <div class="sec-num">STEP 02 · PROMPT TUTORIAL &amp; FORMULAS</div>
+        <h2 class="sec-title">自己写提示词的核心公式（回家做任何主题都能套用）</h2>
+      </div>
+      <div class="sec-desc">代码做视频凑齐「5 块积木」· 视频模型记住「画图定细节，生视频只写怎么动」</div>
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <div class="card-tag">路径一教程 · 代码生成视频（Coding → Video）</div>
+        <h3>自己写代码视频提示词的「5 块积木」填空模板</h3>
+        <p>以后做任何自己的新主题，只要把括号里的字换成你的想法发给 WorkBuddy（代码开发），就能跑出带配乐、可改字、能导出 MP4 的网页：</p>
+        <div class="prompt-pre" id="formula-code">请帮我写一个零外部依赖的单文件 HTML，制作一支 60 秒、【9:16 竖屏 1080×1920 或 16:9 横屏 1920×1080】的动画短片《【填你的片名】》。
+1.【单画布防丢字】所有画面、照片、粒子和字幕必须 100% 用 Canvas 2D 画在同一个 canvas 上，不要用外部 HTML 文字叠在画布外。
+2.【按秒写四幕】
+- 0–15s：【第一幕画面】+ 字幕「【第一句，15字内】」；
+- 15–30s：【第二幕画面】+ 字幕「【第二句】」；
+- 30–45s：【第三幕画面】+ 字幕「【第三句】」；
+- 45–60s：【结尾定格画面】+ 字幕「【2027 祝福与署名】」，最后 2 秒淡出。
+3.【去 PPT 味】全片严格只用 3 种颜色（【深底色 + 亮字色 + 1 个强调色】），留白 40%，全程加平滑缓动与微动细节（飘雪/微尘/远近视差），任何一秒画面都不能静止。
+4.【留编辑栏】页面旁边提供简洁输入框（可实时改每句字幕和署名）、可选上传本地照片按钮、以及「换本地 MP3 配乐」按钮。
+5.【导出 MP4】未传 MP3 时用 Web Audio 合成契合情绪的配乐；点「导出 60 秒 MP4」时用 canvas.captureStream(30) 合并音轨，MediaRecorder 优先输出 video/mp4 下载。</div>
+        <button class="btn btn-sm" data-copy-target="formula-code">复制「代码视频 5 块积木填空模板」</button>
+      </div>
+
+      <div class="card">
+        <div class="card-tag">路径二教程 · 视频模型直出（Model → Video）</div>
+        <h3>60 秒四幕分镜扩写指令 + 图生视频「动态三要素」</h3>
+        <p><b>第 1 步</b>：把下面这段话发给豆包 / DeepSeek / Kimi（或 OIIOII 首页 Agent），让它帮你把一句话想法拆成每镜的画图词与动作词：</p>
+        <div class="prompt-pre" id="formula-video">我要做一支 60 秒的短片，主题是：【填一句话，例如：冬天带孩子在威海海边看雪喂海鸥 / 我家橘猫的 2026】。
+为了省视频积分且前后人物画风统一，请按「3 段 5 秒 AI 动态视频 + 5 张静态画面」帮我设计一份 60 秒四幕分镜表：
+1. 先给我一段全片通用的画风与色调后缀（保证每张图色调不跳戏）；
+2. 每一镜分别写出：秒数、配的字幕（15 字内）、【画首帧图的静态提示词（含景别+人物衣着+环境+光影）】、【图生视频提示词（图里已有的长相背景别重复写！只写：主体单动作 + 环境物理微动 + 镜头怎么走）】。</div>
+        <button class="btn btn-sm" data-copy-target="formula-video">复制「60 秒分镜一键拆解指令」</button>
+        <div class="warn-strip">
+          <b>图生视频 5 个最好用的运镜词</b>（加在动作词末尾）：<b>镜头缓慢推近</b>（拍眼神情绪）· <b>镜头慢慢拉远</b>（拍大场景收尾）· <b>镜头跟随移动</b>（拍走动）· <b>镜头轻微环绕</b>（拍立体感）· <b>固定机位拍摄</b>（最稳不穿帮）。记住 5 秒只写 1 个动作！
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px; border-top-color:var(--ink)">
+      <div class="card-tag">加餐技能 · 手里已经有一堆照片和短视频，懒得上轨道手剪怎么办？</div>
+      <h3>AI 一键自动剪辑：WorkBuddy 文件夹全自动混剪指令 &amp; 手机剪映改思路口令</h3>
+      <div class="two-col">
+        <div style="display:flex; flex-direction:column; gap:8px">
+          <p><b>电脑端 · WorkBuddy 本地文件夹自动混剪</b>（把照片、短视频和 <code>.mp3</code> 放进同一个文件夹，在 WorkBuddy 左下角「选择工作空间」选中它，切到「代码开发」发下面这段话）：</p>
+          <div class="prompt-pre" id="formula-autocut">请扫描当前工作空间文件夹里的所有照片（jpg/png）、视频片段（mp4/mov）和音频（mp3）。
+帮我自动完成一支 60 秒（9:16 竖屏 1080×1920）的跨年短片混剪，不用我手动剪辑：
+1. 如果本机装了 ffmpeg，请直接写脚本调用 ffmpeg 批量处理：每段视频自动跳过开头 0.4 秒手抖画面、截取中间最稳的 4–5 秒，照片做缓慢推近微动，横屏素材上下补柔化模糊背景（不要死黑边），统一帧率 30fps，按时间顺序加柔和叠化转场，铺上文件夹里的 mp3 配乐（结尾 2 秒淡出），直接输出 final-60s.mp4；
+2. 如果本机没装 ffmpeg，请直接生成一个单文件 HTML 自动混剪器，能一次多选我文件夹里的这些视频+照片+mp3，在 Canvas 里自动掐头去尾排满 60 秒、支持改 5 句字幕并一键用 MediaRecorder 导出 MP4。</div>
+          <button class="btn btn-sm" data-copy-target="formula-autocut">复制「WorkBuddy 文件夹自动混剪指令」</button>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px">
+          <p><b>手机端 · 剪映 App「一键成片」去网红特效口令</b>（剪映首页点「一键成片」勾 6–15 段照片或视频 → 点页面上的<b>「修改思路 / 我想修改」</b>粘贴下面这句）：</p>
+          <div class="prompt-pre" id="formula-jianying">请改成温暖、安静、有电影感的 2026 年度回忆风格。画面切换节奏舒缓一点，不要花哨闪烁和夸张网红特效，保留原画质感，字幕简短真诚，结尾留出新年祝福。</div>
+          <button class="btn btn-sm" data-copy-target="formula-jianying">复制「剪映一键成片·修改思路口令」</button>
+          <div class="warn-strip">
+            <b>不想等代码？</b> 下面「03 现成网页」第 1 个就是我们提前做好的<b>《照片+短视频一键自动混剪台》</b>，点开把照片和视频一次拖进去就能自动导 MP4！
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="sec-works">
+    <div class="sec-head">
+      <div>
+        <div class="sec-num">STEP 03 · READY-TO-EDIT WORKS</div>
+        <h2 class="sec-title">不想等 AI 跑代码？这 9 套现成网页点开就能改成你的</h2>
+      </div>
+      <div class="sec-desc">含《照片+短视频一键自动混剪台》、6 套 WorkBuddy 跑好的网页及 2 套离线模板</div>
+    </div>
+    <div class="works-grid" id="works-container"></div>
+  </section>
+
+  <section class="sec" id="sec-prompts">
+    <div class="sec-head">
+      <div>
+        <div class="sec-num">STEP 03 · WORKBUDDY PROMPTS</div>
+        <h2 class="sec-title">五大题目提示词（装好 WorkBuddy，切到「代码开发」整段发出去）</h2>
+      </div>
+      <div class="sec-desc">模型优先选 Kimi K3.2 Flash 或 MiniMax M4，发出去约等 10–25 分钟</div>
+    </div>
+
+    <div class="customizer">
+      <div class="customizer-head">
+        <div><b>可选小助手：先把你的署名或新年寄语填在下面</b>（会自动嵌进下方提示词，不填也能直接复制原版）</div>
+        <button class="btn btn-ghost btn-sm" type="button" id="clear-custom">清空填空</button>
+      </div>
+      <label>片尾署名（例：威海 · 小林 / 一家人）
+        <input type="text" id="inp-author" placeholder="不填默认保留提示词原样">
+      </label>
+      <label>今年想写进去的一件真事 / 家人或小店名
+        <input type="text" id="inp-story" placeholder="例：七月学会了冲浪 / 祝爸妈身体硬朗">
+      </label>
+      <label>想对 2027 说的一句话
+        <input type="text" id="inp-wish" placeholder="例：2027，平安喜乐，常去海边走走">
+      </label>
+    </div>
+
+    <div class="prompt-list" id="prompts-container"></div>
+  </section>
+
+  <section class="sec" id="sec-music">
+    <div class="sec-head">
+      <div>
+        <div class="sec-num">STEP 04 · MUSIC, POLISH &amp; MOBILE</div>
+        <h2 class="sec-title">写歌提示词 · 第一版改画面句子 · 10 种风格词 · 手机剪映做法</h2>
+      </div>
+      <div class="sec-desc">改画面每次只发一句，趁 AI 改的时候去快乐虾米写歌</div>
+    </div>
+
+    <div class="two-col">
+      <div style="display:flex; flex-direction:column; gap:16px">
+        <div class="card">
+          <div class="card-tag">快乐虾米写歌 · 戴耳机试听（反塑料感去电音配方）</div>
+          <h3>防吃字写词指令 + 三套好听曲风配方</h3>
+          <p><b>先写自家真事歌词（可选）</b>：发给豆包 / DeepSeek 拿词 → 在快乐虾米点底栏「智能歌词」切自定义填词粘进去：</p>
+          <div class="prompt-pre" style="max-height:none" id="song-0">帮我写一首 60 秒中文歌词，唱给【家人 / 自己】，写进这两件真事：【例：冬天去火炬八街看海、除夕吃妈妈包的饺子】。
+要求：标清 [主歌] [副歌]，每行严格控制在 6–10 个字不绕口（念一遍要换气就换行），短前奏 25 秒内进副歌，副歌第一句连叫两遍名字或地点，多写具体画面，不要写空洞成语。</div>
+          <button class="btn btn-sm" data-copy-target="song-0">复制「防吃字写词指令」</button>
+
+          <p style="margin-top:6px"><b>① 发家族群 · 有人唱的拜年歌</b>（也可直接整段粘进快乐虾米自动写词成曲）：</p>
+          <div class="prompt-pre" style="max-height:none" id="song-1">温暖喜庆的新春民谣，94 BPM，短前奏，清脆木吉他扫弦配轻柔钟声与弦乐，真人录音室自然换气女声，歌词写一家人除夕围坐吃饺子、祝爸妈身体健康、2027 平安顺遂，不要电音修音和说唱。</div>
+          <button class="btn btn-sm" data-copy-target="song-1">复制「拜年歌」提示词</button>
+
+          <p style="margin-top:6px"><b>② 威海山海 / 城市纪念片 · 阳光海滨吉他轻摇滚</b>：</p>
+          <div class="prompt-pre" style="max-height:none" id="song-3">清爽明亮的海滨吉他轻摇滚，96 BPM，短前奏，木吉他扫弦配实录鼓点与副歌拍手，真人自然换气男声，唱冬天的雪、蔚蓝大海和对 2027 的期待，不要电音修音和说唱。</div>
+          <button class="btn btn-sm" data-copy-target="song-3">复制「威海海滨歌」提示词</button>
+
+          <p style="margin-top:6px"><b>③ 跨年纪念片 · 电影感纯音乐</b>（在底栏切纯音乐模式，不抢字幕旁白）：</p>
+          <div class="prompt-pre" style="max-height:none" id="song-2">电影原声纯音乐，前 5 秒海浪声与清脆钢琴单音引入，20 秒后温暖大提琴与轻鼓点渐强推进，50 秒后舒缓收尾，适合年度回忆和冬天的海。</div>
+          <button class="btn btn-sm" data-copy-target="song-2">复制「纯音乐」提示词</button>
+        </div>
+
+        <div class="card">
+          <div class="card-tag">同一件事 · 10 种画面拍法（点一下就复制风格词）</div>
+          <h3>别跟 AI 说「再好看一点」，直接抄具体画面词</h3>
+          <div class="style-chips" id="styles-container"></div>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:16px">
+        <div class="card">
+          <div class="card-tag">第一版像 PPT 或没导出按钮？一次发一句追问</div>
+          <h3>4 句改画面现成句子</h3>
+          <div id="polish-container" style="display:flex; flex-direction:column; gap:12px"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-tag">只带了手机 · 不用电脑也能出片</div>
+          <h3>手机剪映 5 步做《我的 2026》</h3>
+          <ol>
+            <li>打开<b>剪映 App</b> → 新建项目 → 比例选 <b>9:16</b>。</li>
+            <li>按时间顺序放 <b>5–8 张照片</b>（或 OIIOII 生成的 3 段视频），每张调成 5–7 秒，给照片加个缓慢推近。</li>
+            <li>配五句大字字幕：开头问一句 → 今年三件小事各一句 → 对 2027 说一句。</li>
+            <li>把快乐虾米做好的歌导进来（或剪映音乐搜「治愈钢琴」「电影原声」），结尾设 2 秒淡出，导出 <b>1080P</b> 发群！</li>
+          </ol>
+          <p style="margin-top:4px"><b>旁白词写不出来？复制下面这段发给豆包或 DeepSeek：</b></p>
+          <div class="prompt-pre" id="mobile-prompt">我现在正在线下活动现场，只有一台手机和 1 小时时间，想用剪映做出一支 60 秒（约 180 字字幕）的跨年短片。
+我想聊的主题是：【写一个词，例如：2026 学会了用 AI / 威海冬天的海 / 我家的小店】。
+风格要真诚平实、有画面感，不要营销号腔调，也不要空洞鸡汤。
+请直接给我：
+1. 1 个 10 字以内的片名；
+2. 1 段约 180 字的分句字幕（每句 8–15 字，方便放进剪映）；
+3. 推荐 1 个可以直接输进剪映音乐库的配乐搜索词。</div>
+          <button class="btn btn-sm" data-copy-target="mobile-prompt">复制手机写词提示词</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="card" style="border-top-color:var(--ink); background:var(--paper-deep)">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px">
+        <div>
+          <div class="card-tag">12.26 已开启 – 12.29 23:59 截止 · 全国 20,000 元现金奖 + 33,600 元算力奖</div>
+          <h3>回家还能接着改两天，记得去全国赛事站点「正式提交」</h3>
+          <p>用了快乐虾米原创歌填<b>「声」</b>并贴原曲链接；视频赛道用了 PixVerse V7 填<b>「画」</b>并带 <code>#WaytoAGI #PixVerseV7 #OiiOii #AI切磋大会</code> 四个话题公开发帖附链接。只存草稿不算提交成功，一定要在「我的作品」里看到作品编号！</p>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap">
+          <button class="btn btn-ghost btn-sm" data-copy="#WaytoAGI #PixVerseV7 #OiiOii #AI切磋大会">复制 V7 参赛 4 个话题</button>
+          <a class="btn btn-sm" href="https://hackathon.waytoagi.com/c/qiecuo-202612" target="_blank" rel="noopener">打开全国赛事交稿页 ↗</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="toast">已复制到剪贴板 ✓</div>
+
+<script>
+const DATA = {"prompts": [{"id": "p1", "badge": "题目 ① · 签到默认主推（已实测 3 模型）", "title": "《我的 2026》竖屏胶片年度纪念片", "who": "适合所有人 · 有没有照片都能做 · 9:16 竖屏发朋友圈", "tip": "发给 WorkBuddy 跑出网页后，能在左边直接改五句话、选 3–6 张照片、换歌并导出 MP4。", "text": "请帮我写一个零外部依赖的单文件 HTML（保存为 my-2026-film.html），制作一支 60 秒、9:16 竖屏（画布固定 1080×1920，页面内自适应居中预览）的电影胶片感跨年短片《我的 2026》。\n【硬性工程要求】\n1. 不引用任何外部图片、外部字体或 CDN 脚本，断网双击即可运行。\n2. 所有背景、图形、照片、转场和字幕必须 100% 用 Canvas 2D API 绘制在同一个 <canvas width=\"1080\" height=\"1920\"> 上。\n3. 页面左侧提供简洁表单：可实时修改【开头提问】【3 个月份与年度瞬间文案】【2027 寄语】【署名】，并支持可选上传 3–6 张本地照片（不传照片时用高级几何光影与动态排版代替；传了照片自动做缓慢推拉与拍立得边框）。\n4. 底部提供「▶ 播放 / 暂停」「🎵 换本地配乐(.mp3)」「⬇ 导出 60 秒 MP4」三个按钮：未传 MP3 时用 Web Audio 合成温暖的 C 大调钢琴琶音；点导出时用 canvas.captureStream(30) 合并音轨，MediaRecorder 优先选 video/mp4，显示剩余秒数倒计时，播满 60 秒自动下载。\n【60 秒分幕设计（严格 3 色体系：深曜黑 #0E1015、暖米白 #F5EFE6、流光琥珀金 #F4B942）】\n- 全程叠加细腻暗角与金色微尘粒子漂浮：\n- 0–6s：老电影倒计时胶片框滑入，浮现大字提问「2026，你最舍不得忘掉哪一天？」；\n- 6–22s：几何遮罩斜切转场，巨幅立体数字「03 月」跳出，配主视觉/照片缓慢推进与色带字幕「风还很凉，第一次试着把心里的想法做成了真东西」；\n- 22–38s：金色光弧擦除转场，巨幅「08 月」与声波律动环，字幕「傍晚去海边走了走，吹完海风，心就静下来了」；\n- 38–50s：飘雪粒子落下，巨幅「12 月」与温暖灯火剪影，字幕「这一年忙忙碌碌，好在身边的人都平平安安」；\n- 50–60s：百颗金色光点汇聚拼出「2026」，在第 54 秒平滑翻转变形成闪耀的「2027」并绽放克制烟花，浮现寄语「2027，吃好睡好，常去海边走走」与署名，末 2 秒音画同步淡出。\n请直接写出完整、无省略的单文件 HTML 代码。"}, {"id": "p2", "badge": "题目 ② · 零照片威海风景（已实测 3 模型）", "title": "《山海来信 · 威海 2027》冬雪大海动画", "who": "适合没带照片、喜欢威海火炬八街雪景与灯塔的朋友 · 16:9 横屏", "tip": "一张照片都不用传，纯代码画出火炬八街飘雪、海角灯塔、纸飞机和孔明灯拼出 2027。", "text": "请帮我写一个零外部依赖的单文件 HTML（保存为 weihai-2027.html），用纯 Canvas 2D 矢量与光影粒子制作一支 60 秒、16:9 横屏（画布 1920×1080）的电影感动画短片《山海来信 · 威海 2027》。\n【硬性工程要求】\n1. 严禁引用任何外部 CDN、图片或字体；所有画面、运镜、粒子和字幕必须 100% 画在同一个 <canvas width=\"1920\" height=\"1080\"> 内（严禁用外部 HTML div 叠字幕，否则导出视频会丢字）。\n2. 代码开头提供 CONFIG 配置对象，并在网页下方放一排简洁输入框，可随时修改 4 句字幕与署名并实时预览。\n3. 内置 Web Audio API 合成氛围配乐（柔和海浪白噪滤波 + D 大调温暖钢琴与大提琴长音，结尾 2 秒淡出），并提供「▶ 从头放映」「🎵 换本地 MP3 配乐」「⬇ 导出 60 秒 MP4 视频」按钮（用 canvas.captureStream(30) + createMediaStreamDestination + MediaRecorder 优先输出 'video/mp4;codecs=avc1.42E01E,mp4a.40.2' 或 'video/mp4'，不支持再回退 webm，播完自动下载）。\n【60 秒连续视差画面设计（配色：深海夜蓝 #081A2D、晚霞橘粉 #E07A5F、雪白 #F6F4EE、灯塔暖金 #FFD166）】\n- 全程使用缓动与多层视差（远山、海面波光、中景建筑、近景大雪以不同速度移动，任何一秒画面都不能静止）：\n- 0–15s（第一幕 · 雪落火炬八街）：镜头从坡顶缓缓推向尽头的大海，两侧暖窗小屋亮起灯光，近大远小的雪花迎风飘落，留白处浮现大字「在威海，冬天是从一场落进海里的雪开始的」；\n- 15–30s（第二幕 · 灯塔守望）：镜头横移至海角红白灯塔，金色光束立体扫过深蓝海面与渔船波纹，浮现字幕「总有一束光，替这一年记住了所有奔波」；\n- 30–45s（第三幕 · 纸飞机越海）：一架折纸飞机沿发光虚线航线掠过幸福门剪影与海浪，依次点亮三个记忆光点，浮现字幕「那些没说出口的心愿，海风都听见了」；\n- 45–60s（第四幕 · 灯火成字 2027）：海平线升起数十盏大小错落的暖金色孔明灯，星点在夜空中聚拢采样本页隐藏画布上的「2027」字形，海面映出金色倒影，浮现「你好，2027 · 威海见」与作者署名，末 2 秒音画同步淡出。\n请确保绘图细节丰富（海面分层反光、灯塔光锥透明渐变、孔明灯微晃发光），输出完整可运行的单文件代码。"}, {"id": "p3", "badge": "题目 ③ · 亲子家庭必选", "title": "《元日 · 迎新小动画》国风剪纸绘本", "who": "适合家长带孩子一起做 · 可把古诗或 4 句小故事变成剪纸动画", "tip": "做好后还能把手机录的孩子朗诵音频或快乐虾米写的儿歌传进去，过年发家里群超有面子。", "text": "请帮我写一个零外部依赖的单文件 HTML（保存为 kids-poem-2027.html），制作一支 60 秒、16:9 横屏（画布 1920×1080）的国风剪纸绘本动画短片《元日 · 迎新小动画》，专门方便家长和小朋友现场把一首古诗或 4 句童话故事变成动画。\n\n【硬性工程要求】\n1. 纯单文件 HTML + Canvas 2D 绘制（所有剪纸角色、灯笼、烟花、宣纸纹理和字幕全部画在同一个 canvas 上，无任何外部资源）。\n2. 页面右侧提供超简单的「小朋友创作区」：可实时修改【动画标题】【第 1~4 句古诗或故事文字】【小朋友署名】，并支持上传一段本地音频（方便放快乐虾米生成的儿歌，或手机录的孩子朗诵 MP3/M4A！）。\n3. 未上传音频时，用 Web Audio API 合成清脆欢快的新春八音盒+木琴叮咚旋律；底部带「▶ 播放动画」「🎵 换儿歌/朗诵音频」「⬇ 导出 60 秒 MP4」按钮（MediaRecorder 优先输出 video/mp4，合成音轨一并录进视频）。\n\n【60 秒剪纸绘本分镜（配色：暖宣纸米黄 #FBF3E4、朱砂红 #D13B2E、松石绿 #2A7B6F、暖金 #F2B138，带多层剪纸投影立体感）】\n- 0–8s（拉开戏台）：左右两扇红色雕花剪纸窗门缓缓打开，挂着摇摆的红灯笼，毛笔感大字逐字浮现标题与「小导演：XXX」；\n- 8–22s（第一句 · 爆竹声中一岁除）：古风小院雪地里，圆滚滚的剪纸小福娃捂耳朵笑着看远处红鞭炮闪烁跳跃成金色小星星，底部大字配拼音/诗句；\n- 22–36s（第二句 · 春风送暖入屠苏）：冰雪融化长出嫩绿迎春花枝，纸鸢（风筝）在暖阳云朵间随风摆尾飞翔，画面温暖柔和；\n- 36–50s（第三句 · 千门万户曈曈日 / 总把新桃换旧符）：万家屋檐依次亮起暖灯，两幅金色福字春联缓缓展开贴上门扉；\n- 50–60s（新年祝福落版）：夜空绽放五彩剪纸烟花并化作金色「2027 新年快乐」，浮现小朋友的新年心愿与署名，结尾温柔淡出。\n\n所有角色用可爱的圆润几何剪纸拼贴绘制（不要画崩坏的复杂五官），动作生动有弹性缓动，输出完整可运行单文件 HTML。"}, {"id": "p4", "badge": "题目 ④ · 除夕发亲戚群", "title": "《致咱家人的 2027 新年信》红金烫金拜年片", "who": "适合做全家福相册或给爸妈长辈的动态拜年信 · 9:16 竖屏", "tip": "典雅绛红配香槟金，不土气；配上一首写进家人名字的快乐虾米拜年歌效果绝佳。", "text": "请帮我写一个零外部依赖的单文件 HTML（保存为 family-newyear-2027.html），制作一支 60 秒、9:16 竖屏（画布 1080×1920，专为微信家族群全屏观看设计）的高级国潮烫金电子拜年短片《致咱家人的 2027 新年信》。\n\n【硬性工程要求】\n1. 全部画面、窗花纹样、照片相框、烟花粒子与文字 100% 用 Canvas 2D 绘制在同一个 <canvas width=\"1080\" height=\"1920\"> 内，严禁外部依赖，严禁土味荧光绿大红大紫，追求故宫文创 / 典雅烫金礼盒审美（绛红 #7A1717、朱红 #B82925、香槟暖金 #F2D08A、宣纸白 #FAF4E8）。\n2. 页面左侧提供「家书填空栏」：可实时修改【家族称呼（如：致相亲相爱的一家人）】【今年家里的 3 件暖心事】【给爸妈长辈的新春祝福】【晚辈署名】，并支持可选上传 1–6 张全家福或家人生活照（未传照片时自动展示精美的烫金团圆灯笼、锦鲤与梅花插画；传了照片则装入带金色暗纹圆角画框缓慢推近展示）。\n3. 支持「🎵 上传拜年歌 MP3」（适配现场生成的 AI 拜年歌），未传时自动用 Web Audio 合成温暖喜庆的五声音阶古筝/钢琴贺岁曲；点「⬇ 导出 60 秒 MP4」一键录制带音乐的 1080×1920 MP4 下载。\n\n【60 秒节奏安排】\n- 0–7s：金色祥云纹与圆形剪纸窗花缓缓旋转展开，烫金大字浮现家族称呼；\n- 7–48s：分为「团圆 · 平安 · 喜乐」三章（每章约 13.5 秒），金色卷轴过渡，展示家人照片或国风团圆插画与三句家常心里话，花瓣与金粉缓缓飘落；\n- 48–60s：漫天暖金烟花升空绽放成「2027 阖家安康」，浮现给长辈的祝福语与署名，最后 2 秒音画渐隐。\n\n输出完整无省略的单文件 HTML。"}, {"id": "p5", "badge": "题目 ⑤ · 本地小店 / 一人公司 OPC", "title": "《2027 焕新出发》门店与工作室年度快闪", "who": "适合店主、自由职业者、创业者总结今年数字与新年迎新 · 9:16 竖屏", "tip": "大字滚动里程碑数字 + 1–4 张门店或作品照，做完直接发视频号。", "text": "请帮我写一个零外部依赖的单文件 HTML（保存为 studio-2027.html），制作一支 60 秒、9:16 竖屏（画布 1080×1920）的现代商业级品牌迎新快闪短片《2027 焕新出发》，适合本地小店店主、工作室或一人公司（OPC）发视频号与朋友圈。\n\n【硬性工程要求】\n1. 纯单文件 HTML，所有排版、流体光影、数字滚动动画、产品/门店照片框和文字 100% 画在同一个 <canvas width=\"1080\" height=\"1920\"> 上。\n2. 左侧提供「品牌信息栏」：可改【品牌/小店名称】【一句话定位】【2026 三个里程碑数字与说明（如：服务 300+ 位朋友 / 打磨 12 款作品 / 100% 用心交付）】【2027 新年迎新福利或寄语】【地址/主理人署名】，并支持可选上传 1–4 张门店或作品照片。\n3. 内置 Web Audio 合成轻快高级的现代电子钢琴节拍 BGM（支持一键换本地 MP3），底部带「▶ 预览」「🎵 换配乐」「⬇ 导出 60 秒 MP4」按钮（MediaRecorder 优先输出 video/mp4）。\n\n【60 秒 Apple 发布会式动态排版（配色：深空灰黑 #111318、纯白 #FFFFFF、活力电光橙 #FF5A36）】\n- 0–8s：极简几何光束划破暗场，大字卡点弹出品牌名与「2026 → 2027 年度答卷」；\n- 8–42s：三幕高光时刻，超大号数字从 0 飞速滚动定格（配弹性缓动与图形微动/门店照片滑入），每幕留白干净、字号醒目；\n- 42–60s：光线汇聚成「2027 迎新营业中」能量环，亮出新年寄语/迎新心意与主理人署名，58–60 秒淡出收尾。\n\n输出完整可运行的单文件 HTML。"}], "polish": [{"title": "追问 1 · 去掉 PPT 味，锁定 3 种颜色", "desc": "第一版颜色太花、字太碎的时候发这句：", "text": "文案和时间轴不要动。\n只用 3 种颜色：深底 #0F1115、米白字 #F6F3EC、琥珀强调 #F5B841。\n每一幕最多 1 句大标题 + 1 个主图形，留白至少 40%。加一点很淡的胶片颗粒。"}, {"title": "追问 2 · 让画面一直有动感，别干停着", "desc": "画面像幻灯片一样停死的时候发这句：", "text": "所有进出场都用缓动，禁止匀速。\n文字停住的时候，背景也要缓慢推进（放大 1.00 → 1.04）。\n在 5、20、35、50 秒做清楚的转场，用线条延伸或遮罩，不要淡入淡出。"}, {"title": "追问 3 · 收尾干净，方便录屏或换配乐", "desc": "画面上按钮挡视线、结尾太突兀时发这句：", "text": "总时长精确到 60 秒，最后 2 秒淡出到黑并自动停止。\n点开始后，按钮、进度条、鼠标在 0.5 秒内全部隐藏。\n给一个静音开关，方便我去剪映换配乐。"}, {"title": "救急大招 · 没有导出按钮 / 字没录进视频里", "desc": "如果导出的视频没字幕，或者页面根本没给导出按钮，整段发这个：", "text": "请保留刚才的故事主题，帮我修好画面层次和导出功能：\n1. 所有文字和画面必须 100% 用 Canvas 2D 画在同一个 canvas 里，删掉所有叠在画布外面的 HTML 文字层；\n2. 去掉杂乱渐变和静止停顿：只保留 3 种主色，加上远中近三层视差移动、漂浮微光粒子和缓动，保证暂停任意一秒画面都在动；\n3. 补齐底部「▶ 播放/暂停」「🎵 上传本地 MP3 配乐」「⬇ 导出 60 秒 MP4」三个按钮，导出时用 canvas.captureStream(30) 合并 Web Audio 音轨，MediaRecorder 优先用 video/mp4 编码，播完自动下载。给我完整修改后的单文件 HTML。"}], "styles": [["油画笔触", "厚涂笔触、流动笔痕、暖色灯串、深海夜色"], ["宽银幕电影", "宽银幕 2.39:1 上下黑边、金色体积光、浅景深、35mm 胶片颗粒"], ["木刻版画", "荧光黄 + 纯黑高反差、粗犷木刻刀痕线条、画面随鼓点切换"], ["一线到底", "全片只用一根不断开的亮色线条平滑变形转场、极简大留白"], ["青瓷水韵", "正俯拍视角、天青色冰裂纹瓷面、水波涟漪与水下光影折射"], ["红金剪纸", "多层宣纸拼贴、朱砂红配暖金、每层带柔和立体投影"], ["波普漫画", "粗黑描边、复古半调网点、漫画分格与动态对话框"], ["复古套印", "红蓝黄三色错位套印、旧报纸肌理噪点、年代感排印"], ["暖黑字幕", "深暖黑背景、象牙白大号宋体字、一道琥珀色微光扫过"], ["黏土微缩", "定格黏土微缩模型质感、圆润边缘、柔和阴影、入夜窗灯亮起"]], "works": [{"file": "works/automix.html", "img": "img/automix-tool.jpg", "tag": "有现成素材首选 · 照片+视频混传", "title": "照片 + 短视频一键自动混剪台", "desc": "一次多选多段短视频和照片（横竖混传无黑边），自动跳过视频开头手抖、均分 60 秒叠字幕导 MP4"}, {"file": "works/my2026-b.html", "img": "img/wb6-my2026-b.jpg", "tag": "WorkBuddy 实测成品 ① · 竖屏", "title": "我的 2026（暗金胶片版）", "desc": "老电影倒计时片头 + 三段月份故事 + 传照片 + 内置钢琴，点开就能改字导出 MP4"}, {"file": "works/my2026-c.html", "img": "img/wb6-my2026-c.jpg", "tag": "WorkBuddy 实测成品 ② · 竖屏", "title": "我的 2026（章节跳播版）", "desc": "带 0s / 3月 / 8月 / 12月 / 2027 快捷跳播按钮，改哪句立刻跳到哪一幕看效果"}, {"file": "works/my2026-a.html", "img": "img/wb6-my2026-a.jpg", "tag": "WorkBuddy 实测成品 ③ · 竖屏", "title": "我的 2026（极简左栏版）", "desc": "左栏填字选照片最清爽，暂停时改文字自动定位到对应秒数"}, {"file": "works/weihai2027-c.html", "img": "img/wb6-weihai-c.jpg", "tag": "WorkBuddy 实测成品 ④ · 横屏零照片", "title": "山海来信·威海（晚霞路牌版）", "desc": "暖橘晚霞配火炬八街雪夜路牌、海角灯塔与孔明灯拼出 2027，四幕按钮直达"}, {"file": "works/weihai2027-b.html", "img": "img/wb6-weihai-b.jpg", "tag": "WorkBuddy 实测成品 ⑤ · 横屏零照片", "title": "山海来信·威海（雪夜星空版）", "desc": "深蓝星空与透视雪街尽头看海，底部四张分幕卡片随时改字幕导出"}, {"file": "works/weihai2027-a.html", "img": "img/wb6-weihai-a.jpg", "tag": "WorkBuddy 实测成品 ⑥ · 横屏零照片", "title": "山海来信·威海（月夜灯火版）", "desc": "圆月雪坡与海面波光，单排输入框改四句心里话即可导出 60 秒成片"}, {"file": "works/my2026-fill.html", "img": "img/my2026-tool.jpg", "tag": "威海站离线保底模板 · 竖屏", "title": "我的 2026（人脸对焦填空版）", "desc": "点一下照片里的人脸就自动对准构图，片尾所有照片拼成 2026 翻转为 2027"}, {"file": "works/cinema-2027.html", "img": "img/cinema-tool.jpg", "tag": "威海站离线工作台 · 横屏零照片", "title": "寄往明年的海（跨年代码放映室）", "desc": "雪落威海、纸飞机航线、灯火成字三镜连播，支持保存工程与 10 秒快速试导"}], "standalone": false};
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg || '已复制到剪贴板 ✓';
+  t.classList.add('show');
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+async function copyText(txt, btn) {
+  try {
+    await navigator.clipboard.writeText(txt);
+  } catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+  }
+  if (btn) {
+    const old = btn.textContent;
+    btn.classList.add('is-copied');
+    btn.textContent = '已复制 ✓';
+    setTimeout(() => { btn.classList.remove('is-copied'); btn.textContent = old; }, 1600);
+  }
+  showToast('已复制 ✓ 直接去粘贴吧');
+}
+
+const wc = document.getElementById('works-container');
+DATA.works.forEach(w => {
+  const el = document.createElement('article');
+  el.className = 'work-card';
+  const thumbHtml = DATA.standalone
+    ? `<div class="work-fallback">${w.title}</div>`
+    : `<img src="${w.img}" alt="${w.title}" loading="lazy">`;
+  const actHtml = DATA.standalone
+    ? `<button class="btn btn-sm" type="button" onclick="showToast('群文件已发填空版与放映室；6 套 WorkBuddy 实测成品找助教 U 盘秒拷即开！')">群文件 / 找助教 U 盘秒拷</button>`
+    : `<a class="btn btn-sm" href="${w.file}" target="_blank" rel="noopener">打开网页直接改字出片 ↗</a>`;
+  el.innerHTML = `
+    <div class="work-thumb">${thumbHtml}</div>
+    <div class="work-body">
+      <div class="work-tag">${w.tag}</div>
+      <div class="work-title">${w.title}</div>
+      <div class="work-desc">${w.desc}</div>
+      <div class="work-act">${actHtml}</div>
+    </div>
+  `;
+  wc.appendChild(el);
+});
+
+function buildPromptText(base) {
+  const author = document.getElementById('inp-author').value.trim();
+  const story  = document.getElementById('inp-story').value.trim();
+  const wish   = document.getElementById('inp-wish').value.trim();
+  const extras = [];
+  if (story)  extras.push('· 请把这段真实经历/名字自然写进核心画面字幕里：「' + story + '」');
+  if (wish)   extras.push('· 片尾 2027 新年寄语请默认设为：「' + wish + '」');
+  if (author) extras.push('· 片尾默认署名请设为：「' + author + '」');
+  if (!extras.length) return base;
+  return base + '\n\n【我的专属内容预填（请直接作为网页默认初始文案）】\n' + extras.join('\n');
+}
+
+const pc = document.getElementById('prompts-container');
+function renderPrompts() {
+  pc.innerHTML = '';
+  DATA.prompts.forEach(p => {
+    const finalTxt = buildPromptText(p.text);
+    const card = document.createElement('article');
+    card.className = 'prompt-card';
+    card.innerHTML = `
+      <div class="prompt-top">
+        <div>
+          <span class="prompt-badge">${p.badge}</span>
+          <h3 class="prompt-title">${p.title}</h3>
+          <div class="prompt-who">${p.who} · ${p.tip}</div>
+        </div>
+        <button class="btn" type="button">一键复制整段提示词</button>
+      </div>
+      <pre class="prompt-pre"></pre>
+    `;
+    card.querySelector('pre').textContent = finalTxt;
+    const btn = card.querySelector('button');
+    btn.addEventListener('click', () => copyText(buildPromptText(p.text), btn));
+    pc.appendChild(card);
+  });
+}
+renderPrompts();
+['inp-author', 'inp-story', 'inp-wish'].forEach(id => {
+  document.getElementById(id).addEventListener('input', renderPrompts);
+});
+document.getElementById('clear-custom').addEventListener('click', () => {
+  ['inp-author', 'inp-story', 'inp-wish'].forEach(id => document.getElementById(id).value = '');
+  renderPrompts();
+});
+
+const polC = document.getElementById('polish-container');
+DATA.polish.forEach(item => {
+  const box = document.createElement('div');
+  box.style.cssText = 'border-top:1px dashed var(--line-strong); padding-top:10px';
+  box.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:5px">
+      <b style="font-size:14.5px">${item.title}</b>
+      <button class="btn btn-sm" type="button">复制这句</button>
+    </div>
+    <div style="font-size:12.5px; color:var(--ink-muted); margin-bottom:5px">${item.desc}</div>
+    <pre class="prompt-pre" style="max-height:120px; font-size:12px; padding:10px 12px"></pre>
+  `;
+  box.querySelector('pre').textContent = item.text;
+  const b = box.querySelector('button');
+  b.addEventListener('click', () => copyText(item.text, b));
+  polC.appendChild(box);
+});
+
+const stC = document.getElementById('styles-container');
+DATA.styles.forEach(([name, words]) => {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'chip';
+  btn.innerHTML = `<b>${name}</b><span>${words}</span>`;
+  btn.addEventListener('click', () => copyText('画面风格请做成【' + name + '】：' + words, null));
+  stC.appendChild(btn);
+});
+
+document.querySelectorAll('[data-copy]').forEach(btn => {
+  btn.addEventListener('click', () => copyText(btn.getAttribute('data-copy'), btn));
+});
+document.querySelectorAll('[data-copy-target]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const el = document.getElementById(btn.getAttribute('data-copy-target'));
+    if (el) copyText(el.textContent.trim(), btn);
+  });
+});
+</script>
+</body>
+</html>

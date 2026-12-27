@@ -1,0 +1,1716 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我的 2026 · 跨年电影短片</title>
+<style>
+  :root {
+    --ink: #0E1015;
+    --ivory: #F5EFE6;
+    --gold: #F4B942;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; background: var(--ink); color: var(--ivory); }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background:
+      radial-gradient(circle at 68% 22%, rgba(244,185,66,.08), transparent 36%),
+      radial-gradient(circle at 20% 85%, rgba(245,239,230,.04), transparent 40%),
+      var(--ink);
+  }
+  button, input { font: inherit; }
+  .app { display: grid; grid-template-columns: 360px minmax(0, 1fr); min-height: 100vh; }
+
+  /* 左侧实时表单 */
+  .sidebar {
+    position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto;
+    padding: 24px 22px 28px; border-right: 1px solid rgba(245,239,230,.12);
+    background: rgba(14,16,21,.88); scrollbar-width: thin; scrollbar-color: rgba(244,185,66,.35) transparent;
+  }
+  .brand-kicker { color: var(--gold); font-size: 11px; letter-spacing: .24em; margin-bottom: 7px; }
+  h1 { font-family: "Songti SC", "STSong", serif; font-weight: 600; font-size: 25px; letter-spacing: .12em; margin: 0 0 6px; }
+  .sub { margin: 0 0 20px; color: rgba(245,239,230,.55); font-size: 12px; line-height: 1.6; }
+  fieldset { border: 0; border-top: 1px solid rgba(245,239,230,.1); padding: 15px 0 4px; margin: 0 0 10px; }
+  legend { padding: 0 8px 0 0; color: var(--gold); font-size: 12px; letter-spacing: .1em; }
+  label.field { display: block; margin: 10px 0; font-size: 12px; color: rgba(245,239,230,.76); }
+  .month-head { display: grid; grid-template-columns: 62px 1fr; gap: 8px; align-items: end; }
+  .month-head label.field:first-child { margin-bottom: 10px; }
+  textarea, input[type="text"] {
+    width: 100%; margin-top: 6px; border-radius: 7px; border: 1px solid rgba(245,239,230,.17);
+    background: rgba(245,239,230,.045); color: var(--ivory); padding: 9px 10px; font-size: 13px; line-height: 1.45;
+    outline: none; resize: vertical; transition: border-color .2s, box-shadow .2s;
+  }
+  textarea { min-height: 58px; }
+  input[type="text"]:focus, textarea:focus { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(244,185,66,.13); }
+  .photo-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .mini-btn {
+    border: 1px solid rgba(244,185,66,.4); background: rgba(244,185,66,.09); color: var(--ivory);
+    border-radius: 6px; padding: 7px 11px; font-size: 12px; cursor: pointer;
+  }
+  .mini-btn:hover { background: rgba(244,185,66,.2); }
+  .mini-btn.ghost { border-color: rgba(245,239,230,.2); background: transparent; color: rgba(245,239,230,.7); }
+  .hint { font-size: 11px; color: rgba(245,239,230,.5); line-height: 1.6; margin: 9px 0 0; }
+  .photo-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 5px; }
+  .photo-list li {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px;
+    border-radius: 5px; background: rgba(245,239,230,.05); font-size: 11px; color: rgba(245,239,230,.78);
+  }
+  .photo-list .tag { color: var(--gold); margin-right: 6px; font-variant-numeric: tabular-nums; }
+  .photo-list .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+  .photo-list button { border: 0; background: none; color: rgba(245,239,230,.55); cursor: pointer; padding: 0 3px; font-size: 14px; }
+  .music-line { margin-top: 8px; font-size: 11px; color: rgba(245,239,230,.58); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+  /* 右侧自适应居中预览与底部三个主按钮 */
+  .stage-column {
+    min-width: 0; min-height: 100vh; padding: 20px 26px 22px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 12px;
+  }
+  .stage-top { width: min(100%, 680px); display: flex; justify-content: space-between; align-items: center; color: rgba(245,239,230,.58); font-size: 12px; }
+  .stage-top strong { color: var(--gold); font-weight: 500; letter-spacing: .08em; }
+  .canvas-shell {
+    position: relative; width: min(100%, calc((100vh - 168px) * 9 / 16), 540px); aspect-ratio: 9 / 16;
+    border-radius: 8px; overflow: hidden; background: var(--ink);
+    box-shadow: 0 28px 80px rgba(14,16,21,.85), 0 0 0 1px rgba(244,185,66,.24), 0 0 48px rgba(244,185,66,.06);
+  }
+  canvas { display: block; width: 100%; height: 100%; }
+  .transport { width: min(100%, 680px); }
+  .scrub-row { display: flex; align-items: center; gap: 10px; font-size: 12px; color: rgba(245,239,230,.68); margin-bottom: 10px; font-variant-numeric: tabular-nums; }
+  input[type="range"] { flex: 1; accent-color: var(--gold); cursor: pointer; }
+  .scene-pills { display: flex; gap: 5px; flex-wrap: wrap; }
+  .scene-pills button {
+    border: 1px solid rgba(245,239,230,.14); background: transparent; color: rgba(245,239,230,.62);
+    border-radius: 5px; font-size: 11px; padding: 3px 7px; cursor: pointer;
+  }
+  .scene-pills button:hover { border-color: rgba(244,185,66,.55); color: var(--gold); }
+  .main-buttons { display: grid; grid-template-columns: 1.05fr 1.25fr 1.2fr; gap: 10px; }
+  .main-buttons button {
+    appearance: none; border-radius: 8px; padding: 12px 10px; font-size: 14px; cursor: pointer;
+    border: 1px solid rgba(244,185,66,.48); background: rgba(244,185,66,.1); color: var(--ivory); white-space: nowrap;
+    transition: background .18s, border-color .18s, transform .12s;
+  }
+  .main-buttons button:hover:not(:disabled) { background: rgba(244,185,66,.2); border-color: var(--gold); }
+  .main-buttons button:active:not(:disabled) { transform: translateY(1px); }
+  .main-buttons button.export { background: var(--gold); color: var(--ink); border-color: var(--gold); font-weight: 700; }
+  .main-buttons button.export:hover:not(:disabled) { background: var(--ivory); border-color: var(--ivory); }
+  .main-buttons button:disabled { opacity: .45; cursor: not-allowed; }
+  .status-row { min-height: 21px; margin-top: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 12px; color: rgba(245,239,230,.62); }
+  #countdown { color: var(--gold); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  @media (max-width: 900px) {
+    .app { grid-template-columns: 1fr; }
+    .stage-column { order: 1; min-height: auto; padding: 14px 12px 22px; }
+    .canvas-shell { width: min(100%, 440px); }
+    .sidebar { order: 2; position: static; height: auto; border-right: 0; border-top: 1px solid rgba(245,239,230,.12); }
+    .main-buttons { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" aria-label="短片文案与照片设置">
+    <div class="brand-kicker">A PERSONAL FILM · 2026 → 2027</div>
+    <h1>我的 2026</h1>
+    <p class="sub">所有画面、照片、字幕与颗粒均在同一张 1080×1920 画布上生成。修改左侧内容即时生效。</p>
+
+    <fieldset>
+      <legend>开场提问</legend>
+      <label class="field">开头提问
+        <textarea rows="2" data-field="question" maxlength="80"></textarea>
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>三个年度瞬间</legend>
+      <div class="month-block">
+        <div class="month-head">
+          <label class="field">月份<input type="text" data-month="0" maxlength="4"></label>
+          <label class="field">03 月 · 瞬间文案<textarea rows="2" data-copy="0" maxlength="80"></textarea></label>
+        </div>
+      </div>
+      <div class="month-block">
+        <div class="month-head">
+          <label class="field">月份<input type="text" data-month="1" maxlength="4"></label>
+          <label class="field">08 月 · 瞬间文案<textarea rows="2" data-copy="1" maxlength="80"></textarea></label>
+        </div>
+      </div>
+      <div class="month-block">
+        <div class="month-head">
+          <label class="field">月份<input type="text" data-month="2" maxlength="4"></label>
+          <label class="field">12 月 · 瞬间文案<textarea rows="2" data-copy="2" maxlength="80"></textarea></label>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>跨年寄语与署名</legend>
+      <label class="field">2027 寄语<textarea rows="2" data-field="wish" maxlength="60"></textarea></label>
+      <label class="field">署名<input type="text" data-field="author" maxlength="32"></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>本地照片（可选 3–6 张）</legend>
+      <div class="photo-actions">
+        <button id="choosePhotosBtn" class="mini-btn" type="button">选择本地照片</button>
+        <button id="clearPhotosBtn" class="mini-btn ghost" type="button">清空</button>
+        <input id="photoInput" type="file" accept="image/*" multiple hidden>
+      </div>
+      <ul id="photoList" class="photo-list"></ul>
+      <p class="hint" id="photoHint">未传照片时，使用几何光影、声波律动与灯火剪影。上传后自动做三色胶片调色、缓慢推拉与拍立得组合。</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>配乐来源</legend>
+      <p class="hint">默认：Web Audio 实时合成 C 大调温暖钢琴琶音。点击底部「换本地配乐」可替换为本地音频。</p>
+      <div class="music-line">
+        <span id="trackName">C 大调钢琴 · 内置合成</span>
+        <button id="restoreSynthBtn" class="mini-btn ghost" type="button" hidden>恢复钢琴</button>
+      </div>
+    </fieldset>
+  </aside>
+
+  <main class="stage-column">
+    <div class="stage-top">
+      <strong>MY 2026 · 9:16</strong>
+      <span>1080 × 1920 · 30 FPS · 60 SEC</span>
+    </div>
+    <div class="canvas-shell">
+      <canvas id="film" width="1080" height="1920" aria-label="我的 2026 跨年短片画布"></canvas>
+    </div>
+    <div class="transport">
+      <div class="scrub-row">
+        <span id="timeLabel">00.0 / 60.0s</span>
+        <input id="seekBar" type="range" min="0" max="60" step="0.05" value="0" aria-label="播放进度">
+        <div class="scene-pills" aria-label="快速预览分幕">
+          <button type="button" data-jump="0">0s</button>
+          <button type="button" data-jump="6">3月</button>
+          <button type="button" data-jump="22">8月</button>
+          <button type="button" data-jump="38">12月</button>
+          <button type="button" data-jump="52">2026</button>
+          <button type="button" data-jump="55">2027</button>
+        </div>
+      </div>
+      <div class="main-buttons">
+        <button id="playBtn" type="button">▶ 播放 / 暂停</button>
+        <button id="musicBtn" type="button">🎵 换本地配乐(.mp3)</button>
+        <button id="exportBtn" class="export" type="button">⬇ 导出 60 秒 MP4</button>
+        <input id="musicInput" type="file" accept="audio/mpeg,.mp3" hidden>
+      </div>
+      <div class="status-row">
+        <span id="statusText">点击「播放 / 暂停」开启声音与 60 秒放映；空格键也可控制。</span>
+        <span id="countdown"></span>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+const CONFIG = {
+  question: '2026，你最舍不得忘掉哪一天？',
+  months: [
+    { month: '03', text: '风还很凉，第一次试着把心里的想法做成了真东西' },
+    { month: '08', text: '傍晚去海边走了走，吹完海风，心就静下来了' },
+    { month: '12', text: '这一年忙忙碌碌，好在身边的人都平平安安' }
+  ],
+  wish: '2027，吃好睡好，常去海边走走',
+  author: '一个认真生活的人'
+};
+
+(() => {
+  'use strict';
+
+  // ============================================================
+  // 基础常量与严格三色工具（深曜黑 / 暖米白 / 流光琥珀金）
+  // ============================================================
+  const canvas = document.getElementById('film');
+  const ctx = canvas.getContext('2d', { alpha: false });
+  const W = 1080, H = 1920, DURATION = 60, FPS = 30;
+  const HEX = { ink: '#0E1015', ivory: '#F5EFE6', gold: '#F4B942' };
+  const RGB = { ink: [14, 16, 21], ivory: [245, 239, 230], gold: [244, 185, 66] };
+  const SERIF = '"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","SimSun",serif';
+  const NUM = '"Didot","Bodoni 72","Times New Roman",serif';
+  const SANS = '-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif';
+  const TAU = Math.PI * 2;
+
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const mod = (a, n) => ((a % n) + n) % n;
+  const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+  const easeInOut = t => { t = clamp(t); return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+  const easeOut = t => 1 - Math.pow(1 - clamp(t), 3);
+  const easeOutBack = t => { t = clamp(t); const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
+  const fract = x => x - Math.floor(x);
+  function hash(n) { return fract(Math.sin(n * 127.1 + 311.7) * 43758.5453123); }
+  function rng(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function col(name, a = 1) {
+    const c = typeof name === 'string' ? RGB[name] : name;
+    return `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
+  }
+  function mixRGB(a, b, t) { return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]; }
+  function makeCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+  function roundedRect(g, x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
+
+  // ============================================================
+  // 可复现粒子数据、预渲染辉光 / 胶片底片
+  // ============================================================
+  const R = rng(20261226);
+  const dust = Array.from({ length: 165 }, () => ({
+    x: R() * W, y: R() * H, r: .8 + Math.pow(R(), 2) * 4.2, speed: 10 + R() * 34,
+    drift: 8 + R() * 26, phase: R() * TAU, alpha: .14 + R() * .46, ivory: R() < .14
+  }));
+  const snow = Array.from({ length: 340 }, () => ({
+    x: R() * (W + 160), y: R() * (H + 160), z: .2 + R() * .8, phase: R() * TAU, speed: 65 + R() * 145
+  }));
+  const bgGrid = Array.from({ length: 38 }, (_, i) => ({ a: R() * TAU, d: 80 + R() * 900, s: 1 + R() * 3, p: R() * TAU }));
+
+  const glowGold = makeCanvas(96, 96);
+  {
+    const g = glowGold.getContext('2d');
+    const gr = g.createRadialGradient(48, 48, 0, 48, 48, 48);
+    gr.addColorStop(0, col('ivory', 1)); gr.addColorStop(.16, col('gold', .85));
+    gr.addColorStop(.46, col('gold', .22)); gr.addColorStop(1, col('gold', 0));
+    g.fillStyle = gr; g.fillRect(0, 0, 96, 96);
+  }
+  const glowIvory = makeCanvas(64, 64);
+  {
+    const g = glowIvory.getContext('2d');
+    const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, col('ivory', .75)); gr.addColorStop(.4, col('ivory', .2)); gr.addColorStop(1, col('ivory', 0));
+    g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  }
+
+  // 4 张循环胶片底片：颗粒只取三色中的暖米白与深曜黑
+  const grainTile = (() => {
+    const c = makeCanvas(240, 420), g = c.getContext('2d');
+    const img = g.createImageData(240, 420), r = rng(9119);
+    for (let i = 0; i < img.data.length; i += 4) {
+      const bright = r() > .36, v = bright ? RGB.ivory : RGB.ink;
+      img.data[i] = v[0]; img.data[i + 1] = v[1]; img.data[i + 2] = v[2];
+      img.data[i + 3] = 3 + r() * 8;
+    }
+    g.putImageData(img, 0, 0);
+    return c;
+  })();
+  const filmLayers = Array.from({ length: 4 }, (_, idx) => {
+    const c = makeCanvas(W, H), g = c.getContext('2d');
+    const vig = g.createRadialGradient(W * .5, H * .47, 360, W * .5, H * .5, 1280);
+    vig.addColorStop(0, col('ink', 0)); vig.addColorStop(.66, col('ink', .18)); vig.addColorStop(1, col('ink', .78));
+    g.fillStyle = vig; g.fillRect(0, 0, W, H);
+
+    g.save();
+    const pat = g.createPattern(grainTile, 'repeat');
+    g.translate(-idx * 41, -idx * 67); g.fillStyle = pat; g.fillRect(0, 0, W + 200, H + 500);
+    g.restore();
+
+    // 两侧胶片齿孔与框线
+    g.fillStyle = col('ink', .72); g.fillRect(0, 0, 48, H); g.fillRect(W - 48, 0, 48, H);
+    for (let y = 26 + idx * 5; y < H; y += 74) {
+      g.fillStyle = col('ivory', .16);
+      roundedRect(g, 14, y, 20, 38, 5); g.fill();
+      roundedRect(g, W - 34, y, 20, 38, 5); g.fill();
+    }
+    g.strokeStyle = col('gold', .14); g.lineWidth = 1;
+    g.beginPath(); g.moveTo(54, 0); g.lineTo(54, H); g.moveTo(W - 54, 0); g.lineTo(W - 54, H); g.stroke();
+
+    // 细微纵向划痕
+    for (let s = 0; s < 3; s++) {
+      const sx = 120 + hash(idx * 13 + s * 7) * (W - 240);
+      g.strokeStyle = col(s % 2 ? 'gold' : 'ivory', .035 + hash(s + idx) * .04);
+      g.lineWidth = .8; g.beginPath(); g.moveTo(sx, 120); g.lineTo(sx + 2, H - 140); g.stroke();
+    }
+    return c;
+  });
+
+  // ============================================================
+  // 文本光栅缓存：字幕、巨幅月份数字全部直接贴入主画布
+  // ============================================================
+  const spriteCache = new Map();
+  function cacheGet(key, build) {
+    if (spriteCache.has(key)) return spriteCache.get(key);
+    if (spriteCache.size > 48) spriteCache.clear();
+    const c = build(); spriteCache.set(key, c); return c;
+  }
+  function fitFont(g, text, maxWidth, base, min, weight = 600, family = SERIF) {
+    let s = base;
+    while (s > min) { g.font = `${weight} ${s}px ${family}`; if (g.measureText(text).width <= maxWidth) break; s -= 2; }
+    return s;
+  }
+  function wrapText(g, text, maxWidth) {
+    const out = []; let line = '';
+    for (const ch of Array.from(text || '')) {
+      const test = line + ch;
+      if (line && g.measureText(test).width > maxWidth) { out.push(line.trim()); line = ch.trimStart(); }
+      else line = test;
+    }
+    if (line || !out.length) out.push(line.trim());
+    return out;
+  }
+
+  function questionSprite(text) {
+    return cacheGet('q|' + text, () => {
+      const c = makeCanvas(980, 500), g = c.getContext('2d');
+      let size = fitFont(g, text, 860, 84, 52, 700, SERIF);
+      g.font = `700 ${size}px ${SERIF}`;
+      let lines = wrapText(g, text, 860);
+      if (lines.length > 3) { size = Math.max(46, size - 10); g.font = `700 ${size}px ${SERIF}`; lines = wrapText(g, text, 860).slice(0, 3); }
+      const lh = size * 1.38, top = 205 - (lines.length - 1) * lh * .5;
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillStyle = col('ink', .55);
+      lines.forEach((ln, i) => g.fillText(ln, 494, top + i * lh + 6));
+      const grad = g.createLinearGradient(0, top - size, 0, top + size);
+      grad.addColorStop(0, HEX.ivory); grad.addColorStop(1, HEX.gold);
+      g.fillStyle = grad;
+      lines.forEach((ln, i) => g.fillText(ln, 490, top + i * lh));
+      return c;
+    });
+  }
+
+  function monthText(str) {
+    let s = String(str || '').replace(/月/g, '').trim();
+    if (/^\d+$/.test(s) && s.length === 1) s = '0' + s;
+    return (s || '01').slice(0, 3);
+  }
+
+  function monthSprite(m, idx) {
+    return cacheGet('m|' + idx + '|' + m, () => {
+      const c = makeCanvas(980, 480), g = c.getContext('2d');
+      const topGrad = g.createLinearGradient(0, 30, 0, 390);
+      topGrad.addColorStop(0, HEX.ivory); topGrad.addColorStop(.55, HEX.gold); topGrad.addColorStop(1, HEX.gold);
+      g.textBaseline = 'alphabetic'; g.textAlign = 'left';
+      g.font = `700 344px ${NUM}`;
+      const baseX = 52, baseY = 402;
+      // 3D 挤压侧面（琥珀金由深至浅叠层）
+      for (let k = 22; k >= 1; k--) {
+        g.fillStyle = col('gold', .16 + (22 - k) * .025);
+        g.fillText(m, baseX + k * 1.05, baseY + k * 1.25);
+      }
+      g.fillStyle = col('ink', .65); g.fillText(m, baseX - 8, baseY + 14);
+      g.fillStyle = topGrad; g.fillText(m, baseX, baseY);
+      // 细金描边与高光错位层
+      g.lineWidth = 1.6; g.strokeStyle = col('ivory', .68); g.strokeText(m, baseX, baseY);
+      g.save(); g.globalCompositeOperation = 'source-atop';
+      g.restore();
+
+      // 「月」字金色徽章
+      const nx = Math.min(720, baseX + g.measureText(m).width + 24);
+      g.save(); g.translate(nx, baseY - 178); g.rotate(.06);
+      g.fillStyle = HEX.gold; roundedRect(g, 0, 0, 118, 138, 10); g.fill();
+      g.fillStyle = HEX.ink; g.font = `700 84px ${SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText('月', 59, 73);
+      g.restore();
+
+      const tags = ['MARCH · THE FIRST STEP', 'AUGUST · THROUGH THE NIGHT', 'DECEMBER · EVERY STEP COUNTS'];
+      g.fillStyle = col('ivory', .7); g.font = `500 18px ${SANS}`; g.textAlign = 'left'; g.textBaseline = 'middle';
+      g.fillText(tags[idx] || tags[0], 58, 446);
+      return c;
+    });
+  }
+
+  function ribbonSprite(text, idx) {
+    return cacheGet('r|' + idx + '|' + text, () => {
+      const c = makeCanvas(1080, 360), g = c.getContext('2d');
+      const tags = ['03月 · 年度瞬间', '08月 · 年度瞬间', '12月 · 年度瞬间'];
+      // 斜切色带 + 暖米白底衬
+      g.save(); g.translate(0, 35); g.rotate(-.028);
+      g.fillStyle = col('ivory', .95);
+      g.beginPath(); g.moveTo(-80, 18); g.lineTo(1160, -12); g.lineTo(1160, 206); g.lineTo(-80, 236); g.closePath(); g.fill();
+      const grad = g.createLinearGradient(0, 20, W, 210);
+      grad.addColorStop(0, HEX.gold); grad.addColorStop(1, HEX.gold);
+      g.fillStyle = grad;
+      g.beginPath(); g.moveTo(-80, 4); g.lineTo(1160, -26); g.lineTo(1160, 184); g.lineTo(-80, 214); g.closePath(); g.fill();
+      // 几何切角装饰
+      g.fillStyle = HEX.ink; g.fillRect(58, 34, 8, 122);
+      g.restore();
+
+      g.textAlign = 'left'; g.textBaseline = 'middle';
+      g.fillStyle = col('ink', .8); g.font = `700 20px ${SANS}`;
+      g.fillText(tags[idx] + '  ·  MY 2026', 92, 98);
+
+      let size = fitFont(g, text, 860, 45, 30, 700, SERIF);
+      g.font = `700 ${size}px ${SERIF}`;
+      const lines = wrapText(g, text, 860);
+      if (lines.length > 2) { size = Math.max(28, size - 5); g.font = `700 ${size}px ${SERIF}`; }
+      const finalLines = lines.slice(0, 2), lh = size * 1.28;
+      g.fillStyle = HEX.ink;
+      finalLines.forEach((ln, i) => g.fillText(ln, 92, 154 + i * lh - (finalLines.length - 1) * lh * .25));
+      return c;
+    });
+  }
+
+  function centerTextSprite(key, text, maxWidth, baseSize, family = SERIF, useGold = false) {
+    return cacheGet(key + '|' + text + '|' + baseSize, () => {
+      const c = makeCanvas(1000, 260), g = c.getContext('2d');
+      let size = fitFont(g, text, maxWidth, baseSize, 34, 700, family);
+      g.font = `700 ${size}px ${family}`;
+      let lines = wrapText(g, text, maxWidth);
+      if (lines.length > 2) { size = Math.max(30, size - 6); g.font = `700 ${size}px ${family}`; lines = wrapText(g, text, maxWidth).slice(0, 2); }
+      const lh = size * 1.36, top = 126 - (lines.length - 1) * lh * .5;
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      const grad = g.createLinearGradient(0, 30, 0, 220);
+      if (useGold) { grad.addColorStop(0, HEX.ivory); grad.addColorStop(1, HEX.gold); } else { grad.addColorStop(0, HEX.ivory); grad.addColorStop(1, HEX.ivory); }
+      g.fillStyle = grad;
+      lines.forEach((ln, i) => g.fillText(ln, 500, top + i * lh));
+      return c;
+    });
+  }
+
+  // ============================================================
+  // 本地照片：读取 → 三色双色调映射 → 预渲染拍立得相纸
+  // ============================================================
+  const photos = [];
+  let photoUid = 1;
+
+  function loadImageFromFile(file) {
+    if (window.createImageBitmap) {
+      return createImageBitmap(file, { imageOrientation: 'from-image' }).catch(() => loadImageViaURL(file));
+    }
+    return loadImageViaURL(file);
+  }
+  function loadImageViaURL(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file), img = new Image();
+      img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+      img.onerror = e => { URL.revokeObjectURL(url); reject(e); };
+      img.src = url;
+    });
+  }
+
+  function makeDuotone(source, maxW = 1000, maxH = 1250) {
+    const sw = source.width, sh = source.height;
+    const scale = Math.min(1, maxW / sw, maxH / sh);
+    const cw = Math.max(1, Math.round(sw * scale)), ch = Math.max(1, Math.round(sh * scale));
+    const c = makeCanvas(cw, ch), g = c.getContext('2d', { willReadFrequently: true });
+    g.drawImage(source, 0, 0, cw, ch);
+    const img = g.getImageData(0, 0, cw, ch), d = img.data;
+    for (let i = 0; i < d.length; i += 4) {
+      let lum = (d[i] * .299 + d[i + 1] * .587 + d[i + 2] * .114) / 255;
+      lum = clamp((lum - .5) * 1.16 + .52);
+      // 微胶片颗粒在亮度端叠加，最终颜色始终是三种主题色的线性混合
+      lum = clamp(lum + (hash(i * .25 + cw) - .5) * .035);
+      let rgb;
+      if (lum < .52) rgb = mixRGB(RGB.ink, RGB.gold, Math.pow(lum / .52, 1.08));
+      else rgb = mixRGB(RGB.gold, RGB.ivory, (lum - .52) / .48);
+      d[i] = rgb[0]; d[i + 1] = rgb[1]; d[i + 2] = rgb[2]; d[i + 3] = 255;
+    }
+    g.putImageData(img, 0, 0);
+    return c;
+  }
+
+  function makePolaroidSprite(photo) {
+    const c = makeCanvas(840, 1000), g = c.getContext('2d');
+    // 纸张外阴影在绘制时画几何暗影，相纸自身保持锐利
+    g.fillStyle = HEX.ivory; roundedRect(g, 0, 0, 840, 1000, 5); g.fill();
+    const wx = 48, wy = 48, ww = 744, wh = 792;
+    g.fillStyle = HEX.ink; g.fillRect(wx, wy, ww, wh);
+
+    // cover 填充画框，避免拉伸
+    const im = photo.tone, sr = im.width / im.height, dr = ww / wh;
+    let dx = 0, dy = 0, dw = im.width, dh = im.height;
+    if (sr > dr) { dw = im.height * dr; dx = (im.width - dw) / 2; } else { dh = im.width / dr; dy = (im.height - dh) / 2; }
+    g.drawImage(im, dx, dy, dw, dh, wx, wy, ww, wh);
+
+    // 照片胶片暗角
+    const vg = g.createRadialGradient(wx + ww / 2, wy + wh / 2, ww * .25, wx + ww / 2, wy + wh / 2, ww * .78);
+    vg.addColorStop(0, col('ink', 0)); vg.addColorStop(1, col('ink', .38));
+    g.fillStyle = vg; g.fillRect(wx, wy, ww, wh);
+    g.strokeStyle = col('ink', .25); g.lineWidth = 2; g.strokeRect(wx, wy, ww, wh);
+
+    g.fillStyle = HEX.ink; g.font = `italic 600 30px ${SERIF}`; g.textAlign = 'left'; g.textBaseline = 'middle';
+    const label = `MY 2026  ·  No.${String(photo.id).padStart(2, '0')}`;
+    g.fillText(label, 56, 916);
+    g.fillStyle = HEX.gold; g.beginPath(); g.arc(770, 916, 10, 0, TAU); g.fill();
+    return c;
+  }
+
+  function drawPolaroid(g, photo, x, y, width, rotation, alpha = 1, push = 0) {
+    if (!photo.sprite) photo.sprite = makePolaroidSprite(photo);
+    const ratio = 1000 / 840, h = width * ratio;
+    g.save(); g.globalAlpha = alpha; g.translate(x, y); g.rotate(rotation); g.scale(1 + push, 1 + push);
+    // 几何暗影代替昂贵的每帧 shadowBlur
+    g.fillStyle = col('ink', .55); roundedRect(g, -width / 2 + 18, -h / 2 + 30, width, h, 7); g.fill();
+    g.fillStyle = col('gold', .1); roundedRect(g, -width / 2 + 9, -h / 2 + 15, width, h, 7); g.fill();
+    g.drawImage(photo.sprite, -width / 2, -h / 2, width, h);
+
+    // 顶部琥珀金胶带
+    g.save(); g.translate(-width * .31, -h * .48); g.rotate(-.34);
+    g.fillStyle = col('gold', .72); g.fillRect(-62, -17, 124, 34); g.restore();
+    g.save(); g.translate(width * .32, -h * .47); g.rotate(.29);
+    g.fillStyle = col('gold', .68); g.fillRect(-56, -16, 112, 32); g.restore();
+    g.restore();
+  }
+
+  function photoGroups() {
+    if (!photos.length) return [[], [], []];
+    const groups = [[], [], []], n = photos.length;
+    if (n < 3) { for (let i = 0; i < 3; i++) groups[i].push(photos[i % n]); return groups; }
+    const base = Math.floor(n / 3), rem = n % 3; let cursor = 0;
+    for (let i = 0; i < 3; i++) { const cnt = base + (i < rem ? 1 : 0); groups[i] = photos.slice(cursor, cursor + cnt); cursor += cnt; }
+    return groups;
+  }
+
+  // ============================================================
+  // 2026 / 2027 隐藏画布字形采样与一一配对
+  // ============================================================
+  const MORPH_COUNT = 3200;
+  function sampleGlyph(text) {
+    const c = makeCanvas(1100, 440), g = c.getContext('2d', { willReadFrequently: true });
+    g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
+    g.fillStyle = '#fff'; g.strokeStyle = '#fff'; g.lineWidth = 10; g.lineJoin = 'round';
+    g.font = `900 306px "Helvetica Neue",Arial,"PingFang SC",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.strokeText(text, 550, 226); g.fillText(text, 550, 226);
+    const d = g.getImageData(0, 0, c.width, c.height).data, raw = [];
+    let minX = 9999, maxX = 0, minY = 9999, maxY = 0;
+    for (let y = 30; y < 410; y += 5) {
+      for (let x = 60; x < 1040; x += 5) {
+        if (d[(y * c.width + x) * 4] > 110) {
+          raw.push({ x, y });
+          if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y;
+        }
+      }
+    }
+    // raw 本身按行优先排列，直接等距抽取可保持二维均匀覆盖，不会产生随机空洞
+    const chosen = [];
+    for (let i = 0; i < MORPH_COUNT; i++) {
+      const p = raw[Math.min(raw.length - 1, Math.floor((i + .5) * raw.length / MORPH_COUNT))];
+      const u = (p.x - minX) / Math.max(1, maxX - minX), v = (p.y - minY) / Math.max(1, maxY - minY);
+      chosen.push({ u, v });
+    }
+    // 按网格行从左到右配对，使两个数字变形时走位平滑不交叉缠绕
+    chosen.sort((a, b) => (Math.round(a.v * 28) - Math.round(b.v * 28)) || (a.u - b.u));
+    return chosen.map(p => ({ x: 540 + (p.u - .5) * 850, y: 735 + (p.v - .5) * 340 }));
+  }
+  const glyphA = sampleGlyph('2026'), glyphB = sampleGlyph('2027');
+  const morphDots = Array.from({ length: MORPH_COUNT }, (_, i) => {
+    const a = hash(i * 13.7) * TAU, r = 130 + hash(i * 5.3) * 660;
+    return {
+      ax: glyphA[i].x, ay: glyphA[i].y, bx: glyphB[i].x, by: glyphB[i].y,
+      sx: 540 + Math.cos(a) * r * 1.15, sy: 735 + Math.sin(a) * r * .92,
+      delay: hash(i * 3.17) * .75, size: 2.35 + hash(i * 7.9) * 1.85, phase: hash(i * 9.1) * TAU,
+      ivory: i % 6 === 0
+    };
+  });
+  const digitGlowSprites = ['2026', '2027'].map(text => {
+    const c = makeCanvas(1080, 600), g = c.getContext('2d');
+    g.font = `900 306px "Helvetica Neue",Arial,"PingFang SC",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.lineWidth = 14; g.lineJoin = 'round'; g.strokeStyle = col('gold', .5);
+    g.shadowColor = HEX.gold; g.shadowBlur = 58; g.fillStyle = col('gold', .55);
+    g.strokeText(text, 540, 295); g.fillText(text, 540, 295);
+    return c;
+  });
+
+  // ============================================================
+  // 环境元素：暗角后的金色微尘、胶片框信息、文字衬底
+  // ============================================================
+  function drawAmbientDust(g, t, amount = 1) {
+    g.save(); g.globalCompositeOperation = 'lighter';
+    const n = Math.min(dust.length, Math.floor(dust.length * amount));
+    for (let i = 0; i < n; i++) {
+      const d = dust[i];
+      const y = mod(d.y - t * d.speed, H + 80) - 40;
+      const x = mod(d.x + Math.sin(t * .42 + d.phase) * d.drift + t * 4, W);
+      const tw = (.5 + .5 * Math.sin(t * 2.1 + d.phase)) * d.alpha;
+      const s = d.r * 7;
+      g.globalAlpha = tw;
+      g.drawImage(d.ivory ? glowIvory : glowGold, x - s / 2, y - s / 2, s, s);
+    }
+    g.restore();
+  }
+
+  function drawFilmFrameDetails(g, t) {
+    g.save();
+    g.font = `500 14px ${SANS}`; g.fillStyle = col('ivory', .34); g.textBaseline = 'middle';
+    g.textAlign = 'left'; g.fillText('KODAK  ·  26  ·  MY YEAR', 76, 74);
+    g.textAlign = 'right'; g.fillText(`FRM ${String(Math.floor(t * 24) % 9999).padStart(4, '0')}  ·  9:16`, W - 76, 74);
+    g.strokeStyle = col('gold', .32); g.lineWidth = 1.2;
+    for (const [x, y, sx, sy] of [[76, 108, 1, 1], [W - 76, 108, -1, 1], [76, H - 96, 1, -1], [W - 76, H - 96, -1, -1]]) {
+      g.beginPath(); g.moveTo(x, y + sy * 26); g.lineTo(x, y); g.lineTo(x + sx * 26, y); g.stroke();
+    }
+    g.restore();
+  }
+
+  // ============================================================
+  // 0–6s：老电影倒计时胶片框滑入 + 提问
+  // ============================================================
+  function drawOpening(g, t) {
+    const bg = g.createRadialGradient(540, 840, 40, 540, 960, 1120);
+    bg.addColorStop(0, col('gold', .15)); bg.addColorStop(.5, col('gold', .035)); bg.addColorStop(1, HEX.ink);
+    g.fillStyle = bg; g.fillRect(-20, -20, W + 40, H + 40);
+
+    // 背景同心圆与扫描十字线
+    g.save(); g.translate(540, 860); g.rotate(t * .06);
+    g.strokeStyle = col('gold', .1); g.lineWidth = 1.2;
+    for (const r of [320, 420, 540, 680]) { g.beginPath(); g.arc(0, 0, r, 0, TAU); g.stroke(); }
+    g.restore();
+
+    // 滑入的老电影倒计时框（0–2.9s 清晰显示 3/2/1，随后退为半透明背景框）
+    const enter = easeOutBack(clamp(t / 1.05));
+    const shrink = smooth(2.65, 3.6, t);
+    const scale = lerp(.68, 1, enter) * lerp(1, .78, shrink);
+    const yOff = lerp(-360, 0, enter) + shrink * 30;
+    const alpha = lerp(1, .2, smooth(2.8, 4.1, t));
+
+    g.save(); g.globalAlpha = alpha; g.translate(540, 820 + yOff); g.scale(scale, scale); g.rotate(lerp(-.09, 0, enter));
+    // 胶片卡片外框
+    g.fillStyle = col('ivory', .05); roundedRect(g, -372, -372, 744, 744, 28); g.fill();
+    g.strokeStyle = col('ivory', .62); g.lineWidth = 3; roundedRect(g, -372, -372, 744, 744, 28); g.stroke();
+    g.strokeStyle = col('gold', .75); g.lineWidth = 2; g.beginPath(); g.arc(0, 0, 292, 0, TAU); g.stroke();
+    g.strokeStyle = col('ivory', .42); g.beginPath(); g.arc(0, 0, 260, 0, TAU); g.stroke();
+    // 十字瞄准线
+    g.strokeStyle = col('ivory', .24); g.lineWidth = 1.4;
+    g.beginPath(); g.moveTo(-355, 0); g.lineTo(355, 0); g.moveTo(0, -355); g.lineTo(0, 355); g.stroke();
+
+    // 倒计时扇形扫掠与旋转指针
+    const seg = Math.floor(clamp(t / .95, 0, 2.999));
+    const st = mod(t, .95) / .95;
+    g.save(); g.rotate(-Math.PI / 2 + t * 1.35);
+    g.strokeStyle = col('gold', .85); g.lineWidth = 5; g.beginPath(); g.arc(0, 0, 276, 0, st * TAU); g.stroke();
+    g.fillStyle = col('gold', .12); g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 276, -st * TAU * .7, 0); g.closePath(); g.fill();
+    g.restore();
+
+    const num = String(3 - seg);
+    g.font = `700 276px ${NUM}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = col('ink', .7); g.fillText(num, 5, 10);
+    g.fillStyle = HEX.ivory; g.fillText(num, 0, 0);
+
+    // 胶片框孔
+    g.fillStyle = col('ink', .85);
+    for (let y = -320; y <= 320; y += 80) { roundedRect(g, -354, y - 18, 18, 34, 4); g.fill(); roundedRect(g, 336, y - 18, 18, 34, 4); g.fill(); }
+    g.restore();
+
+    // 提问浮现
+    const qAlpha = smooth(2.35, 3.75, t);
+    if (qAlpha > .01) {
+      g.save(); g.globalAlpha = qAlpha;
+      const qy = lerp(1050, 1010, easeOut(clamp((t - 2.35) / 1.6)));
+      // 暗色托底让大字浮在胶片上
+      const halo = g.createRadialGradient(540, qy, 20, 540, qy, 500);
+      halo.addColorStop(0, col('ink', .74)); halo.addColorStop(1, col('ink', 0));
+      g.save(); g.translate(540, qy); g.scale(1, .52); g.translate(-540, -qy);
+      g.fillStyle = halo; g.fillRect(20, qy - 500, W - 40, 1000); g.restore();
+      g.drawImage(questionSprite(CONFIG.question), 50, qy - 235);
+
+      const lineP = easeInOut(clamp((t - 3.0) / 1.5));
+      g.strokeStyle = HEX.gold; g.lineWidth = 5; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(540 - 190 * lineP, qy + 174); g.lineTo(540 + 190 * lineP, qy + 174); g.stroke();
+
+      g.font = `500 20px ${SANS}`; g.fillStyle = col('gold', .88); g.textAlign = 'center';
+      g.fillText('MY 2026  ·  A FILM OF MOMENTS', 540, qy + 238);
+      g.restore();
+    }
+
+    drawAmbientDust(g, t, .85);
+    drawFilmFrameDetails(g, t);
+  }
+
+  // ============================================================
+  // 月份公共：几何背景、巨幅月份数字、拍立得 / 主视觉、色带字幕
+  // ============================================================
+  function drawTechGrid(g, lt, tilt = 0) {
+    g.save(); g.strokeStyle = col('gold', .075); g.lineWidth = 1;
+    for (let i = -4; i <= 12; i++) {
+      const y = 520 + i * 92 + mod(lt * 18, 92);
+      g.beginPath(); g.moveTo(40, y); g.lineTo(W - 40, y - 150 + tilt); g.stroke();
+    }
+    for (let i = -3; i <= 12; i++) {
+      const x = i * 110 + mod(lt * 8, 110);
+      g.beginPath(); g.moveTo(x, 380); g.lineTo(x - 220, 1520); g.stroke();
+    }
+    g.restore();
+  }
+
+  function drawMonthTitle(g, m, idx, lt) {
+    const enter = easeOutBack(clamp((lt + .15) / 1.35));
+    const s = lerp(.48, 1, enter), alpha = smooth(-.05, .55, lt);
+    const breathe = 1 + Math.sin(lt * .75) * .012;
+    const x = 500 + Math.sin(lt * .25) * 10 + lerp(-70, 0, easeOut(clamp(lt / 1.4)));
+    const y = 330 + lerp(-50, 0, easeOut(clamp(lt / 1.5)));
+    const sprite = monthSprite(m, idx);
+    g.save(); g.globalAlpha = alpha; g.translate(x, y); g.rotate(lerp(-.13, -.035, enter)); g.scale(s * breathe, s * breathe);
+    g.drawImage(sprite, -sprite.width / 2, -220);
+    g.restore();
+  }
+
+  function drawRibbon(g, text, idx, lt) {
+    const p = easeOut(clamp((lt - .45) / 1.3));
+    const alpha = smooth(.35, 1.25, lt);
+    const y = 1480 + lerp(90, 0, p) + Math.sin(lt * .6) * 2;
+    g.save(); g.globalAlpha = alpha; g.translate(0, (1 - p) * 30); g.drawImage(ribbonSprite(text || '', idx), 0, y); g.restore();
+
+    g.save(); g.globalAlpha = alpha * .75;
+    g.fillStyle = col('ivory', .7); g.font = `400 18px ${SANS}`; g.textAlign = 'center';
+    g.fillText(`0${idx + 1}  /  03     —     MY 2026 ARCHIVE`, 540, 1820);
+    g.restore();
+  }
+
+  function drawPhotoMontage(g, idx, lt, groups) {
+    const list = groups[idx];
+    const push = .035 * clamp(lt / 16) + Math.sin(lt * .55) * .008;
+    const enter = easeOut(clamp((lt + .1) / 1.35));
+    if (!list.length) return false;
+
+    if (list.length === 1) {
+      const p = list[0];
+      drawPolaroid(g, p, 540 + Math.sin(lt * .3) * 8, 1015 + lerp(140, 0, enter) + Math.cos(lt * .4) * 5, 760, lerp(.11, -.035, enter), enter, push);
+    } else {
+      // 第一张照片先单独推近展示；第 6 秒起第二张从右侧滑入，组成双拍立得拼贴
+      const split = easeInOut(clamp((lt - 6.0) / 1.8));
+      const p0 = list[0], p1 = list[1 % list.length];
+      const x0 = lerp(540, 350, split), y0 = lerp(1030, 1045, split) + lerp(130, 0, enter);
+      drawPolaroid(g, p0, x0, y0, lerp(745, 575, split), lerp(-.035, -.075, split), enter, push * (1 - split * .3));
+      const alpha2 = smooth(5.85, 7.2, lt);
+      if (alpha2 > .004) {
+        const x1 = lerp(1220, 722, split), y1 = lerp(1080, 1020, split);
+        drawPolaroid(g, p1, x1, y1, 570, lerp(.16, .085, split), alpha2, push * .8);
+      }
+      if (list.length > 2) {
+        const p2 = list[2 % list.length], a3 = smooth(10.5, 12.2, lt);
+        drawPolaroid(g, p2, lerp(980, 650, a3), lerp(850, 780, a3), 390, -.12, a3 * .95, push);
+      }
+    }
+    return true;
+  }
+
+  // ---------- 03 月：几何遮罩、门洞光束、迈步人影与阶梯光影 ----------
+  function drawMarchArt(g, lt, hasPhoto) {
+    const cx = 540, cy = 1060;
+    const bg = g.createRadialGradient(660, 840, 20, cx, cy, 900);
+    bg.addColorStop(0, col('gold', .15)); bg.addColorStop(.55, col('gold', .025)); bg.addColorStop(1, HEX.ink);
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    drawTechGrid(g, lt, 40);
+
+    // 斜切几何光门（旋转呼吸）
+    g.save(); g.translate(635 + Math.sin(lt * .3) * 20, 940); g.rotate(-.18);
+    const pw = 340, ph = 650;
+    g.fillStyle = col('gold', .12); g.fillRect(-pw / 2 - 45, -ph / 2 - 45, pw + 90, ph + 90);
+    g.strokeStyle = col('gold', .65); g.lineWidth = 5; g.strokeRect(-pw / 2, -ph / 2, pw, ph);
+    g.strokeStyle = col('ivory', .35); g.lineWidth = 2; g.strokeRect(-pw / 2 + 18, -ph / 2 + 18, pw - 36, ph - 36);
+    const doorGlow = g.createLinearGradient(-pw / 2, 0, pw / 2, 0);
+    doorGlow.addColorStop(0, col('gold', .04)); doorGlow.addColorStop(1, col('ivory', .42));
+    g.fillStyle = doorGlow; g.fillRect(-pw / 2, -ph / 2, pw, ph);
+    g.restore();
+
+    // 光门投向右下方的光束
+    g.save(); g.globalCompositeOperation = 'lighter';
+    const beam = g.createLinearGradient(560, 700, 980, 1420);
+    beam.addColorStop(0, col('gold', .24)); beam.addColorStop(1, col('gold', 0));
+    g.fillStyle = beam; g.beginPath(); g.moveTo(470, 680); g.lineTo(820, 630); g.lineTo(1080, 1420); g.lineTo(350, 1390); g.closePath(); g.fill();
+    g.restore();
+
+    // 立体阶梯方块：缓慢向外展开
+    for (let i = 0; i < 8; i++) {
+      const p = easeOut(clamp((lt - i * .09) / 1.6));
+      const x = 120 + i * 92 + Math.sin(lt * .4 + i) * 5;
+      const y = 1350 - i * 42 + (1 - p) * 120;
+      const w = 88, h = 36 + i * 16;
+      g.fillStyle = col('ivory', .1 + i * .012);
+      g.beginPath(); g.moveTo(x, y - h); g.lineTo(x + w, y - h - 18); g.lineTo(x + w * 2, y - h + 6); g.lineTo(x + w, y - h + 26); g.closePath(); g.fill();
+      g.fillStyle = col('gold', .16 + i * .015);
+      g.beginPath(); g.moveTo(x, y - h); g.lineTo(x + w, y - h + 26); g.lineTo(x + w, y + 24); g.lineTo(x, y - 2); g.closePath(); g.fill();
+      g.fillStyle = col('ink', .45);
+      g.beginPath(); g.moveTo(x + w, y - h + 26); g.lineTo(x + w * 2, y - h + 6); g.lineTo(x + w * 2, y + 4); g.lineTo(x + w, y + 24); g.closePath(); g.fill();
+    }
+
+    // 勇敢迈步的剪影小人（沿阶梯向上走）
+    const step = mod(lt * .32, 1);
+    const px = lerp(320, 770, step), py = lerp(1290, 1025, step);
+    const stride = Math.sin(lt * 9) * 12;
+    g.save(); g.translate(px, py); g.scale(.95, .95);
+    g.fillStyle = col('gold', .16); g.beginPath(); g.ellipse(0, 14, 48, 10, -.2, 0, TAU); g.fill();
+    g.strokeStyle = HEX.ink; g.lineWidth = 12; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(0, -52); g.lineTo(-8 + stride * .5, -22); g.lineTo(-16 - stride, 10);
+    g.moveTo(-8 + stride * .5, -22); g.lineTo(8 + stride, 10);
+    g.moveTo(-1, -46); g.lineTo(-24 - stride * .4, -22); g.moveTo(0, -46); g.lineTo(25 + stride * .4, -30); g.stroke();
+    g.fillStyle = HEX.ink; g.beginPath(); g.arc(0, -72, 13, 0, TAU); g.fill();
+    g.strokeStyle = col('gold', .8); g.lineWidth = 2.5; g.beginPath(); g.arc(0, -72, 15, -.8, 1.5); g.stroke();
+    g.restore();
+
+    if (hasPhoto) {
+      // 有照片时把几何主视觉收作背景光环，拍立得居中突出
+      g.save(); g.strokeStyle = col('gold', .35); g.lineWidth = 2;
+      g.beginPath(); g.arc(540, 1030, 410 + Math.sin(lt) * 8, -.3, 2.1); g.stroke(); g.restore();
+    }
+  }
+
+  // ---------- 08 月：声波律动环与海面声波涟漪 ----------
+  function drawAugustArt(g, lt, hasPhoto) {
+    const bg = g.createRadialGradient(540, 1020, 20, 540, 1020, 900);
+    bg.addColorStop(0, col('gold', .17)); bg.addColorStop(.5, col('gold', .025)); bg.addColorStop(1, HEX.ink);
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+
+    // 夜色海面细波纹
+    for (let b = 0; b < 12; b++) {
+      const y = 1230 + b * 24;
+      g.strokeStyle = col(b % 3 === 0 ? 'gold' : 'ivory', .06 + (b % 3 === 0 ? .08 : 0)); g.lineWidth = 1.5;
+      g.beginPath();
+      for (let x = 50; x <= W - 50; x += 20) {
+        const yy = y + Math.sin(x * .018 + lt * (2 + b * .08) + b) * (4 + b * .4);
+        if (x === 50) g.moveTo(x, yy); else g.lineTo(x, yy);
+      }
+      g.stroke();
+    }
+
+    const cx = 540, cy = 1035;
+    // 律动圆环光晕
+    g.save(); g.globalCompositeOperation = 'lighter';
+    const rg = g.createRadialGradient(cx, cy, 220, cx, cy, 560);
+    rg.addColorStop(0, col('gold', 0)); rg.addColorStop(.62, col('gold', .12)); rg.addColorStop(1, col('gold', 0));
+    g.fillStyle = rg; g.beginPath(); g.arc(cx, cy, 560, 0, TAU); g.fill();
+    g.restore();
+
+    // 72 根环形声波频谱柱：模拟熬过深夜到破晓的呼吸节奏
+    const bars = 84;
+    for (let i = 0; i < bars; i++) {
+      const a = i / bars * TAU - Math.PI / 2 + lt * .045;
+      const wave = .5 + .5 * Math.sin(i * .37 - lt * 5.2) * Math.cos(i * .13 + lt * 2.4);
+      const envelope = .55 + .45 * Math.sin(lt * 1.8 + i * .09) ** 2;
+      const len = 16 + wave * envelope * (i % 7 === 0 ? 110 : 66);
+      const r0 = 435 + Math.sin(lt * 2 + i * .05) * 8;
+      g.strokeStyle = col(i % 5 === 0 ? 'ivory' : 'gold', .35 + wave * .5); g.lineWidth = i % 7 === 0 ? 4 : 3; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0 * 1.08);
+      g.lineTo(cx + Math.cos(a) * (r0 + len), cy + Math.sin(a) * (r0 + len) * 1.08); g.stroke();
+    }
+    for (let r = 0; r < 5; r++) {
+      const pulse = mod(lt * .42 + r * .2, 1);
+      const rr = 320 + pulse * 290;
+      g.strokeStyle = col('gold', (1 - pulse) * .28); g.lineWidth = 2.5;
+      g.beginPath(); g.ellipse(cx, cy, rr, rr * 1.08, 0, 0, TAU); g.stroke();
+    }
+
+    // 横向声波丝带（无照片时是主视觉；有照片时绕在下方增强层次）
+    for (let k = 0; k < 4; k++) {
+      g.strokeStyle = col(k % 2 ? 'ivory' : 'gold', hasPhoto ? .2 : .34 - k * .05); g.lineWidth = k === 0 ? 3 : 1.8;
+      g.beginPath();
+      for (let x = 90; x <= W - 90; x += 10) {
+        const env = Math.exp(-Math.pow((x - 540) / 310, 2));
+        const y = (hasPhoto ? 1415 : 1030) + (k - 1.5) * 22 + Math.sin(x * .026 + lt * 4.5 + k) * 42 * env;
+        if (x === 90) g.moveTo(x, y); else g.lineTo(x, y);
+      }
+      g.stroke();
+    }
+  }
+
+  // ---------- 12 月：飘雪、暖灯窗格与冬夜灯火剪影 ----------
+  function drawDecemberArt(g, lt, hasPhoto, snowAmount = 1) {
+    const bg = g.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, HEX.ink); bg.addColorStop(.6, col('gold', .12)); bg.addColorStop(1, HEX.ink);
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+
+    // 远处城市与屋檐剪影
+    for (let i = 0; i < 24; i++) {
+      const bw = 42 + hash(i * 3.1) * 58, x = i * 48 - 20, h = 90 + hash(i * 8.7) * 230;
+      const y = 1450 - h + Math.sin(lt * .2) * 2;
+      g.fillStyle = col('ink', .94); g.fillRect(x, y, bw, h + 100);
+      g.fillStyle = col('gold', .65);
+      for (let r = 0; r < 4; r++) for (let c = 0; c < 2; c++) {
+        if (hash(i * 31 + r * 7 + c) > .38) g.fillRect(x + 10 + c * 18, y + 16 + r * 28, 8, 12);
+      }
+    }
+
+    // 温暖拱形灯窗（几何灯火主视觉）
+    const wx = 540, wy = 1120;
+    const archGlow = g.createRadialGradient(wx, wy, 20, wx, wy, 490);
+    archGlow.addColorStop(0, col('ivory', .36)); archGlow.addColorStop(.35, col('gold', .24)); archGlow.addColorStop(1, col('gold', 0));
+    g.fillStyle = archGlow; g.fillRect(40, 590, W - 80, 950);
+
+    g.fillStyle = col('gold', .86);
+    g.beginPath(); g.moveTo(wx - 210, wy + 260); g.lineTo(wx - 210, wy - 90);
+    g.quadraticCurveTo(wx, wy - 350, wx + 210, wy - 90); g.lineTo(wx + 210, wy + 260); g.closePath(); g.fill();
+    // 窗格
+    g.strokeStyle = HEX.ink; g.lineWidth = 14;
+    g.beginPath(); g.moveTo(wx, wy - 240); g.lineTo(wx, wy + 260); g.moveTo(wx - 210, wy + 30); g.lineTo(wx + 210, wy + 30); g.stroke();
+
+    // 路灯与灯罩光晕
+    for (const lx of [175, 905]) {
+      g.strokeStyle = HEX.ink; g.lineWidth = 9; g.beginPath(); g.moveTo(lx, 1460); g.lineTo(lx, 1130); g.stroke();
+      g.fillStyle = HEX.gold; g.beginPath(); g.arc(lx, 1115, 22 + Math.sin(lt * 3 + lx) * 2, 0, TAU); g.fill();
+      g.globalAlpha = .65; g.drawImage(glowGold, lx - 95, 1020, 190, 190); g.globalAlpha = 1;
+    }
+
+    // 前景暖米白雪地
+    g.fillStyle = col('ivory', .11);
+    g.beginPath(); g.moveTo(0, 1460); g.quadraticCurveTo(280, 1410, 560, 1450); g.quadraticCurveTo(850, 1490, W, 1430); g.lineTo(W, 1580); g.lineTo(0, 1580); g.closePath(); g.fill();
+
+    // 三层风雪（有照片时雪落在拍立得前方也成立）
+    g.save();
+    for (let pass = 0; pass < 2; pass++) {
+      g.fillStyle = col('ivory', pass ? .72 : .36);
+      g.beginPath();
+      const count = Math.floor(snow.length * snowAmount);
+      for (let i = pass; i < count; i += 2) {
+        const s = snow[i];
+        const x = mod(s.x - lt * (45 + s.z * 85) + Math.sin(lt * 1.3 + s.phase) * 42, W + 120) - 60;
+        const y = mod(s.y + lt * s.speed * (pass ? 1.25 : .85), H + 100) - 50;
+        const r = (1.2 + s.z * 3.4) * (pass ? 1.15 : .8);
+        g.moveTo(x + r, y); g.arc(x, y, r, 0, TAU);
+      }
+      g.fill();
+    }
+    g.restore();
+    void hasPhoto;
+  }
+
+  function drawMonthScene(g, idx, lt, globalT) {
+    const months = [CONFIG.months[0].month, CONFIG.months[1].month, CONFIG.months[2].month];
+    const copies = [CONFIG.months[0].text, CONFIG.months[1].text, CONFIG.months[2].text];
+    const groups = photoGroups();
+    const hasPhoto = groups[idx].length > 0;
+    g.fillStyle = HEX.ink; g.fillRect(-20, -20, W + 40, H + 40);
+
+    if (idx === 0) drawMarchArt(g, lt, hasPhoto);
+    else if (idx === 1) drawAugustArt(g, lt, hasPhoto);
+    else drawDecemberArt(g, lt, hasPhoto, 1);
+
+    drawAmbientDust(g, globalT, .65);
+    drawMonthTitle(g, monthText(months[idx]), idx, lt);
+    drawPhotoMontage(g, idx, lt, groups);
+
+    // 8 月有照片时把律动环前景点缀画在相纸外缘，仍不遮挡主体
+    if (idx === 1) {
+      g.save(); g.strokeStyle = col('gold', .45); g.lineWidth = 2;
+      const a0 = globalT * .35;
+      g.beginPath(); g.ellipse(540, 1035, 468, 506, 0, a0, a0 + 1.5); g.stroke();
+      g.beginPath(); g.ellipse(540, 1035, 478, 516, 0, a0 + Math.PI, a0 + Math.PI + 1.1); g.stroke();
+      g.restore();
+    }
+
+    drawRibbon(g, copies[idx], idx, lt);
+    drawFilmFrameDetails(g, globalT);
+  }
+
+  // ============================================================
+  // 50–60s：光点拼 2026 → 第 54 秒 3D 翻转成 2027 → 克制烟花
+  // ============================================================
+  const fireworkPlan = [
+    { t: 54.85, x: 210, y: 410, seed: 11, scale: .9 },
+    { t: 55.25, x: 865, y: 390, seed: 23, scale: 1.0 },
+    { t: 55.85, x: 195, y: 1120, seed: 37, scale: .82 },
+    { t: 56.3, x: 885, y: 1100, seed: 41, scale: .92 },
+    { t: 56.95, x: 540, y: 285, seed: 53, scale: .78 },
+    { t: 57.55, x: 530, y: 1135, seed: 67, scale: .72 }
+  ];
+
+  function drawFireworks(g, t) {
+    g.save(); g.globalCompositeOperation = 'lighter';
+    for (const f of fireworkPlan) {
+      const age = t - f.t;
+      if (age < -0.65 || age > 2.7) continue;
+      // 上升光尾（发射阶段）
+      if (age < 0) {
+        const u = (age + .65) / .65;
+        const yy = lerp(1680, f.y, u), xx = lerp(f.x * .5 + 270, f.x, u);
+        g.strokeStyle = col('gold', .65); g.lineWidth = 3;
+        g.beginPath(); g.moveTo(xx, yy + 45); g.lineTo(xx, yy); g.stroke();
+        g.drawImage(glowGold, xx - 22, yy - 22, 44, 44);
+        continue;
+      }
+      const drag = 1 - Math.pow(.22, age);
+      for (let i = 0; i < 64; i++) {
+        const a = i / 64 * TAU + hash(i + f.seed) * .09;
+        const speed = (150 + hash(i * 4.1 + f.seed) * 210) * f.scale;
+        const dist = speed * (age - .35 * age * age * .45);
+        const x = f.x + Math.cos(a) * dist, y = f.y + Math.sin(a) * dist + age * age * 42;
+        const life = clamp(1 - age / 2.55) * (.65 + .35 * Math.sin(age * 24 + i));
+        // 金色尾迹线
+        const px = f.x + Math.cos(a) * dist * .86, py = f.y + Math.sin(a) * dist * .86 + (age - .05) * (age - .05) * 42;
+        g.strokeStyle = col(i % 4 === 0 ? 'ivory' : 'gold', life * .72); g.lineWidth = 2.2;
+        g.beginPath(); g.moveTo(px, py); g.lineTo(x, y); g.stroke();
+        if (i % 5 === 0) { g.globalAlpha = life; g.drawImage(glowGold, x - 18, y - 18, 36, 36); g.globalAlpha = 1; }
+      }
+      // 极克制的扩散细环
+      if (age < .8) {
+        g.strokeStyle = col('gold', (1 - age / .8) * .28); g.lineWidth = 1.6;
+        g.beginPath(); g.arc(f.x, f.y, 60 + age * 330, 0, TAU); g.stroke();
+      }
+    }
+    g.restore();
+  }
+
+  function drawFinale(g, t) {
+    const lt = t - 50;
+    const bg = g.createRadialGradient(540, 760, 30, 540, 860, 1150);
+    bg.addColorStop(0, col('gold', .15)); bg.addColorStop(.45, col('gold', .03)); bg.addColorStop(1, HEX.ink);
+    g.fillStyle = bg; g.fillRect(-20, -20, W + 40, H + 40);
+
+    // 地平线金色光环与细网格
+    g.save(); g.strokeStyle = col('gold', .1); g.lineWidth = 1;
+    for (let r = 280; r <= 880; r += 95) { g.beginPath(); g.arc(540, 745, r + Math.sin(lt + r) * 4, 0, TAU); g.stroke(); }
+    g.restore();
+
+    const gatherDone = smooth(2.2, 3.2, lt);
+    // 背后柔光（预渲染贴图，非每帧阴影）
+    const glowSwitch = smooth(54.45, 54.95, t);
+    g.save();
+    g.globalAlpha = gatherDone * (.22 - glowSwitch * .08);
+    g.drawImage(digitGlowSprites[0], 0, 440);
+    g.globalAlpha = gatherDone * glowSwitch * .2;
+    g.drawImage(digitGlowSprites[1], 0, 440);
+    g.restore();
+
+    // 翻转参数：第 54 秒开始，1.6 秒完成 3D 绕 Y 轴翻转
+    const flipU = easeInOut(clamp((t - 54) / 1.6));
+    const angle = flipU * Math.PI;
+    const sx = Math.abs(Math.cos(angle));
+    const flipEnergy = Math.sin(flipU * Math.PI);
+    const usingBack = flipU >= .5;
+    const convergeScale = 1 + flipEnergy * .16;
+
+    // 分桶批量绘制金色光点
+    const goldBuckets = Array.from({ length: 4 }, () => []), ivoryPts = [];
+    for (let i = 0; i < morphDots.length; i++) {
+      const d = morphDots[i];
+      const gp = easeOut(clamp((lt - .15 - d.delay) / 2.2));
+      const inv = 1 - gp;
+      const orbit = Math.sin(gp * Math.PI) * 80;
+      let x, y;
+      if (t < 54) {
+        x = lerp(d.sx + Math.sin(t * 1.4 + d.phase) * 18, d.ax, gp) + Math.cos(d.phase + t) * orbit * inv;
+        y = lerp(d.sy - t * 3, d.ay, gp) + Math.sin(d.phase + t) * orbit * inv;
+      } else {
+        const tx = usingBack ? d.bx : d.ax, ty = usingBack ? d.by : d.ay;
+        x = 540 + (tx - 540) * sx * convergeScale;
+        y = lerp(d.ay, d.by, flipU) + Math.sin(d.phase * 3 + flipU * 8) * flipEnergy * 12;
+      }
+      // 聚拢前漂浮环绕，成形后轻微闪烁
+      const tw = .55 + .45 * Math.sin(t * (2.5 + (i % 5) * .2) + d.phase * 5);
+      const size = d.size * (1 + flipEnergy * .35);
+      if (d.ivory) ivoryPts.push(x, y, size);
+      else goldBuckets[Math.min(3, Math.floor(tw * 4))].push(x, y, size);
+    }
+    g.save(); g.globalCompositeOperation = 'lighter';
+    for (let b = 0; b < 4; b++) {
+      g.fillStyle = col('gold', .38 + b * .17);
+      g.beginPath(); const arr = goldBuckets[b];
+      for (let i = 0; i < arr.length; i += 3) { g.moveTo(arr[i] + arr[i + 2], arr[i + 1]); g.arc(arr[i], arr[i + 1], arr[i + 2], 0, TAU); }
+      g.fill();
+    }
+    g.fillStyle = col('ivory', .86); g.beginPath();
+    for (let i = 0; i < ivoryPts.length; i += 3) { g.moveTo(ivoryPts[i] + ivoryPts[i + 2], ivoryPts[i + 1]); g.arc(ivoryPts[i], ivoryPts[i + 1], ivoryPts[i + 2], 0, TAU); }
+    g.fill();
+
+    // 精选亮点柔光
+    for (let i = 0; i < MORPH_COUNT; i += 23) {
+      const d = morphDots[i], gp = easeOut(clamp((lt - .15 - d.delay) / 2.2));
+      const tx = t < 54 ? d.ax : (usingBack ? d.bx : d.ax);
+      const px = t < 54 ? lerp(d.sx, tx, gp) : 540 + (tx - 540) * sx * convergeScale;
+      const py = t < 54 ? lerp(d.sy, d.ay, gp) : lerp(d.ay, d.by, flipU);
+      g.globalAlpha = (.35 + .3 * Math.sin(t * 3 + d.phase)) * (.4 + gp * .6);
+      g.drawImage(glowGold, px - 20, py - 20, 40, 40);
+    }
+    g.restore();
+
+    // 翻转侧面掠过时的高光闪带（克制且富有金属感）
+    if (t >= 54 && t < 55.6) {
+      const bandX = 540 + Math.cos(angle) * 380;
+      const flash = g.createLinearGradient(bandX - 80, 0, bandX + 80, 0);
+      flash.addColorStop(0, col('gold', 0)); flash.addColorStop(.5, col('ivory', .24 * flipEnergy + .06)); flash.addColorStop(1, col('gold', 0));
+      g.fillStyle = flash; g.fillRect(bandX - 80, 470, 160, 520);
+    }
+
+    // 顶部小标签与翻转状态提示
+    g.save();
+    g.textAlign = 'center'; g.fillStyle = col('gold', .85); g.font = `500 20px ${SANS}`;
+    g.fillText(t < 54 ? '万千金色微光  ·  拼起这一年' : '翻过这一页  ·  向新而行', 540, 430);
+    g.strokeStyle = col('gold', .4); g.lineWidth = 1.5;
+    g.beginPath(); g.moveTo(390, 462); g.lineTo(690, 462); g.stroke();
+    g.restore();
+
+    drawFireworks(g, t);
+
+    // 寄语与署名：在翻转成形后浮现
+    const wishA = smooth(54.95, 55.95, t);
+    if (wishA > .005) {
+      const y = 1245 + lerp(30, 0, easeOut(clamp((t - 54.95) / 1.5)));
+      g.save(); g.globalAlpha = wishA; g.drawImage(centerTextSprite('wish', CONFIG.wish, 880, 68, SERIF, true), 40, y - 130); g.restore();
+      const auA = smooth(55.55, 56.5, t);
+      g.save(); g.globalAlpha = auA; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.font = `400 32px ${SERIF}`; g.fillStyle = col('ivory', .86);
+      g.fillText(`——  ${CONFIG.author}`, 540, 1405);
+      g.strokeStyle = col('gold', .55); g.lineWidth = 2;
+      g.beginPath(); g.moveTo(450, 1465); g.lineTo(630, 1465); g.stroke();
+      g.restore();
+    }
+
+    drawAmbientDust(g, t, 1.15);
+    drawFilmFrameDetails(g, t);
+  }
+
+  // ============================================================
+  // 几何遮罩斜切转场、金色光弧擦除与片间叠化
+  // ============================================================
+  // 半平面裁剪（nx*x + ny*y >= c），用 Sutherland–Hodgman 精确求多边形
+  function halfPlanePolygon(nx, ny, c) {
+    let poly = [[-20, -20], [W + 20, -20], [W + 20, H + 20], [-20, H + 20]];
+    const inside = p => nx * p[0] + ny * p[1] >= c;
+    const cross = (a, b) => {
+      const da = nx * a[0] + ny * a[1] - c, db = nx * b[0] + ny * b[1] - c;
+      const u = da / (da - db);
+      return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
+    };
+    const out = [];
+    for (let i = 0; i < poly.length; i++) {
+      const a = poly[i], b = poly[(i + 1) % poly.length], ia = inside(a), ib = inside(b);
+      if (ia) out.push(a);
+      if (ia !== ib) out.push(cross(a, b));
+    }
+    poly = out;
+    if (!poly.length) return false;
+    ctx.beginPath(); ctx.moveTo(poly[0][0], poly[0][1]);
+    for (let i = 1; i < poly.length; i++) ctx.lineTo(poly[i][0], poly[i][1]);
+    ctx.closePath(); return true;
+  }
+
+  function lineSegment(nx, ny, c) {
+    const pts = [], edges = [[0, 0, W, 0], [W, 0, W, H], [W, H, 0, H], [0, H, 0, 0]];
+    for (const [x1, y1, x2, y2] of edges) {
+      const dx = x2 - x1, dy = y2 - y1, den = nx * dx + ny * dy;
+      if (Math.abs(den) < 1e-6) continue;
+      const u = (c - nx * x1 - ny * y1) / den;
+      if (u >= 0 && u <= 1) { const x = x1 + dx * u, y = y1 + dy * u; if (!pts.some(p => Math.hypot(p[0] - x, p[1] - y) < 1)) pts.push([x, y]); }
+    }
+    return pts.length >= 2 ? [pts[0], pts[1]] : null;
+  }
+
+  function renderSceneAt(index, t) {
+    if (index === 0) drawOpening(ctx, t);
+    else if (index === 1) drawMonthScene(ctx, 0, t - 6, t);
+    else if (index === 2) drawMonthScene(ctx, 1, t - 22, t);
+    else if (index === 3) drawMonthScene(ctx, 2, t - 38, t);
+    else drawFinale(ctx, t);
+  }
+
+  function renderFilm(rawT) {
+    const t = clamp(rawT, 0, DURATION);
+    ctx.save();
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = HEX.ink; ctx.fillRect(0, 0, W, H);
+
+    // 放映机轻微 gate weave（24 帧一跳的细微晃动）
+    const fx = Math.sin(t * 19.3) * .7, fy = (hash(Math.floor(t * 24) * 1.7) - .5) * 3.2;
+    ctx.translate(fx, fy);
+
+    if (t < 6) {
+      renderSceneAt(0, t);
+    } else if (t < 7.3) {
+      // 6s：几何遮罩斜切转场（右上向左下切开的金色斜刃）
+      renderSceneAt(0, t);
+      const u = easeInOut((t - 6) / 1.3), nx = 1, ny = .55, maxD = W + ny * H;
+      const c = lerp(maxD + 120, -120, u);
+      ctx.save();
+      if (halfPlanePolygon(nx, ny, c)) renderSceneAt(1, t);
+      ctx.restore();
+
+      const seg = lineSegment(nx, ny, c);
+      if (seg) {
+        ctx.save(); ctx.lineCap = 'butt';
+        ctx.strokeStyle = col('ink', .7); ctx.lineWidth = 74;
+        ctx.beginPath(); ctx.moveTo(seg[0][0] - 35, seg[0][1] + 20); ctx.lineTo(seg[1][0] - 35, seg[1][1] + 20); ctx.stroke();
+        ctx.strokeStyle = HEX.gold; ctx.lineWidth = 40;
+        ctx.beginPath(); ctx.moveTo(seg[0][0], seg[0][1]); ctx.lineTo(seg[1][0], seg[1][1]); ctx.stroke();
+        ctx.strokeStyle = HEX.ivory; ctx.lineWidth = 7;
+        ctx.beginPath(); ctx.moveTo(seg[0][0] + 14, seg[0][1] + 8); ctx.lineTo(seg[1][0] + 14, seg[1][1] + 8); ctx.stroke();
+        // 沿斜刃几何碎片
+        for (let i = 0; i < 9; i++) {
+          const k = (i + .5) / 9, x = lerp(seg[0][0], seg[1][0], k), y = lerp(seg[0][1], seg[1][1], k);
+          ctx.fillStyle = col(i % 2 ? 'gold' : 'ivory', .55 * (1 - u * .5));
+          ctx.beginPath(); ctx.moveTo(x, y - 26); ctx.lineTo(x + 22, y + 4); ctx.lineTo(x - 12, y + 24); ctx.closePath(); ctx.fill();
+        }
+        ctx.restore();
+      }
+    } else if (t < 22) {
+      renderSceneAt(1, t);
+    } else if (t < 23.4) {
+      // 22s：金色光弧擦除转场（整条发光弧线自左向右扫过画面）
+      renderSceneAt(1, t);
+      const u = easeInOut((t - 22) / 1.4);
+      const frontX = lerp(-300, W + 340, u);
+      const curveX = y => frontX + 250 * Math.pow(y / H - .5, 2) - 62;
+      ctx.save();
+      if (u > .001) {
+        ctx.beginPath(); ctx.moveTo(-30, -30); ctx.lineTo(curveX(-30), -30);
+        for (let y = 0; y <= H + 30; y += 32) ctx.lineTo(curveX(y), y);
+        ctx.lineTo(-30, H + 30); ctx.closePath(); ctx.clip();
+        renderSceneAt(2, t);
+      }
+      ctx.restore();
+      const arcAlpha = 1 - smooth(.92, 1, u);
+      if (arcAlpha > .01) {
+        ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+        const traceArc = () => { ctx.beginPath(); ctx.moveTo(curveX(0), 0); for (let y = 16; y <= H; y += 24) ctx.lineTo(curveX(y), y); };
+        ctx.strokeStyle = col('gold', .2 * arcAlpha); ctx.lineWidth = 56; traceArc(); ctx.stroke();
+        ctx.strokeStyle = col('gold', .92 * arcAlpha); ctx.lineWidth = 16; traceArc(); ctx.stroke();
+        ctx.strokeStyle = col('ivory', .95 * arcAlpha); ctx.lineWidth = 4; traceArc(); ctx.stroke();
+        for (let i = 0; i < 32; i++) {
+          const yy = hash(i * 4.7 + Math.floor(t * 30)) * H, xx = curveX(yy) - hash(i * 9.1) * 70;
+          ctx.fillStyle = col('gold', arcAlpha * (.3 + hash(i) * .6));
+          ctx.beginPath(); ctx.arc(xx, yy, 1.5 + hash(i * 2) * 3, 0, TAU); ctx.fill();
+        }
+        ctx.restore();
+      }
+    } else if (t < 38) {
+      renderSceneAt(2, t);
+    } else if (t < 39.4) {
+      // 38s：风雪帷幕叠化进入 12 月
+      renderSceneAt(2, t);
+      const u = smooth(38, 39.4, t);
+      ctx.save(); ctx.globalAlpha = u; renderSceneAt(3, t); ctx.restore();
+      const veil = Math.sin(clamp((t - 38) / 1.4) * Math.PI);
+      ctx.save(); ctx.fillStyle = col('ivory', .06 * veil); ctx.fillRect(0, 0, W, H);
+      for (let i = 0; i < 220; i++) {
+        const x = mod(hash(i * 5.3) * W + t * 180, W + 100) - 50, y = mod(hash(i * 9.7) * H + t * 420, H);
+        ctx.fillStyle = col('ivory', .35 * veil); ctx.beginPath(); ctx.arc(x, y, 1.5 + hash(i) * 4, 0, TAU); ctx.fill();
+      }
+      ctx.restore();
+    } else if (t < 50) {
+      renderSceneAt(3, t);
+    } else if (t < 51.2) {
+      renderSceneAt(3, t);
+      const u = smooth(50, 51.2, t);
+      ctx.save(); ctx.globalAlpha = u; renderSceneAt(4, t); ctx.restore();
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = col('gold', Math.sin(u * Math.PI) * .5); ctx.lineWidth = 26 * (1 - u) + 3;
+      ctx.beginPath(); ctx.arc(540, 745, 60 + u * 1150, 0, TAU); ctx.stroke(); ctx.restore();
+    } else {
+      renderSceneAt(4, t);
+    }
+
+    ctx.restore();
+
+    // 全程胶片底片 + 偶尔极轻的放映机闪烁
+    const layer = mod(Math.floor(t * 24), filmLayers.length);
+    ctx.drawImage(filmLayers[layer], 0, 0);
+    const flick = hash(Math.floor(t * 24) * 7.3) > .93 ? .035 : 0;
+    if (flick) { ctx.fillStyle = col('ink', flick); ctx.fillRect(0, 0, W, H); }
+
+    // 最后 2 秒音画同步淡出（58–60s）
+    const fadeOut = smooth(58, 60, t);
+    if (fadeOut > 0) { ctx.fillStyle = col('ink', fadeOut); ctx.fillRect(0, 0, W, H); }
+  }
+
+  // ============================================================
+  // Web Audio：C 大调温暖钢琴琶音 + 胶片环境底噪 + 本地 MP3
+  // ============================================================
+  const midiFreq = m => 440 * Math.pow(2, (m - 69) / 12);
+
+  class SoundEngine {
+    constructor() {
+      this.ac = null; this.initialized = false; this.master = null; this.musicBus = null;
+      this.reverb = null; this.streamDest = null; this.compressor = null;
+      this.voices = new Set(); this.score = this.buildScore(); this.scoreIdx = 0;
+      this.localBuffer = null; this.localSource = null; this.localName = '';
+    }
+
+    init() {
+      if (this.initialized) return;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) throw new Error('当前浏览器不支持 Web Audio API');
+      const ac = this.ac = new AC({ latencyHint: 'interactive' });
+      this.master = ac.createGain(); this.master.gain.value = 0;
+      this.musicBus = ac.createGain(); this.musicBus.gain.value = .82;
+      this.compressor = ac.createDynamicsCompressor();
+      this.compressor.threshold.value = -16; this.compressor.knee.value = 20; this.compressor.ratio.value = 3;
+      this.compressor.attack.value = .018; this.compressor.release.value = .28;
+      this.streamDest = ac.createMediaStreamDestination();
+
+      // 3.4 秒程序化立体声混响
+      this.reverb = ac.createConvolver();
+      const len = Math.floor(ac.sampleRate * 3.4), imp = ac.createBuffer(2, len, ac.sampleRate);
+      for (let ch = 0; ch < 2; ch++) {
+        const d = imp.getChannelData(ch);
+        for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.1) * .42;
+      }
+      this.reverb.buffer = imp;
+      const wet = ac.createGain(); wet.gain.value = .36;
+      this.reverb.connect(wet); wet.connect(this.musicBus);
+
+      this.musicBus.connect(this.compressor); this.compressor.connect(this.master);
+      this.master.connect(ac.destination); this.master.connect(this.streamDest);
+      this.buildVinylAmbience();
+      this.initialized = true;
+    }
+
+    async resume() { this.init(); if (this.ac.state !== 'running') await this.ac.resume(); }
+
+    buildVinylAmbience() {
+      const ac = this.ac, sec = 6, len = ac.sampleRate * sec, buf = ac.createBuffer(2, len, ac.sampleRate);
+      const r = rng(600026);
+      for (let ch = 0; ch < 2; ch++) {
+        const d = buf.getChannelData(ch); let last = 0;
+        for (let i = 0; i < len; i++) {
+          last = (last + .02 * (r() * 2 - 1)) / 1.02;
+          let v = last * .55;
+          if (r() < .00028) v += (r() * 2 - 1) * .28;
+          d[i] = v;
+        }
+      }
+      const src = ac.createBufferSource(); src.buffer = buf; src.loop = true;
+      const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1500;
+      const gn = ac.createGain(); gn.gain.value = .06;
+      src.connect(lp); lp.connect(gn); gn.connect(this.musicBus); src.start();
+      this.ambienceGain = gn;
+    }
+
+    buildScore() {
+      // C 大调温暖进行：Cmaj9 → Am7 → Fmaj9 → G6sus
+      const chords = [
+        { notes: [48, 55, 59, 64, 67], bass: 36 },
+        { notes: [45, 52, 55, 60, 64], bass: 33 },
+        { notes: [41, 48, 52, 57, 64], bass: 29 },
+        { notes: [43, 50, 55, 59, 62], bass: 31 }
+      ];
+      const pattern = [0, 2, 1, 3, 4, 3, 2, 4, 0, 3, 2, 4, 1, 3, 4, 2];
+      const events = [];
+      for (let bar = 0; bar < 15; bar++) {
+        const t0 = bar * 4, ch = chords[bar % 4], lift = bar >= 12 ? 12 : 0;
+        events.push({ t: t0, kind: 'bass', midi: ch.bass, dur: 4.6, vel: .22 });
+        for (let k = 0; k < 8; k++) {
+          const idx = pattern[(k + bar * 5) % pattern.length];
+          const midi = ch.notes[idx] + (k === 3 || k === 6 ? 12 : 0) + (bar >= 13 && k > 3 ? 12 : 0);
+          events.push({ t: t0 + k * .5, kind: 'piano', midi, dur: 3.5, vel: (.17 + (k % 4 === 0 ? .07 : 0)) * (bar < 1 ? .72 : 1) });
+          if (k === 2 || k === 6) events.push({ t: t0 + k * .5 + .02, kind: 'piano', midi: ch.notes[(idx + 2) % 5] + 12, dur: 3.1, vel: .11 });
+        }
+        if (bar >= 12 && lift) events.push({ t: t0 + 1, kind: 'bell', midi: ch.notes[4] + 12, dur: 4, vel: .08 });
+      }
+      // 片尾 56 秒落回稳定 C 和弦长音，随后进入 58–60s 淡出
+      events.push({ t: 56.1, kind: 'bass', midi: 36, dur: 4, vel: .2 });
+      for (const [i, m] of [60, 64, 67, 71].entries()) events.push({ t: 56.1 + i * .06, kind: 'piano', midi: m, dur: 4.2, vel: .18 });
+      return events.sort((a, b) => a.t - b.t);
+    }
+
+    track(nodes) {
+      const item = { nodes }; this.voices.add(item);
+      const first = nodes[0];
+      if (first && first.onended !== undefined) first.onended = () => { this.voices.delete(item); try { nodes.forEach(n => n.disconnect()); } catch (_) {} };
+    }
+
+    piano(when, midi, dur, vel, bell = false) {
+      const ac = this.ac, f = midiFreq(midi), out = ac.createGain(), lp = ac.createBiquadFilter();
+      lp.type = 'lowpass'; lp.Q.value = .65;
+      lp.frequency.setValueAtTime(bell ? 4200 : 2100, when); lp.frequency.exponentialRampToValueAtTime(bell ? 1500 : 560, when + dur);
+      const peak = vel * (bell ? .36 : .66);
+      out.gain.setValueAtTime(.0001, when);
+      out.gain.linearRampToValueAtTime(peak, when + .016);
+      out.gain.exponentialRampToValueAtTime(peak * .34, when + .75);
+      out.gain.exponentialRampToValueAtTime(.0001, when + dur);
+      lp.connect(out); out.connect(this.musicBus); out.connect(this.reverb);
+      const nodes = [];
+      const partials = bell ? [[1, 1, 'sine'], [2.002, .32, 'sine'], [3.01, .1, 'sine']] : [[1, 1, 'triangle'], [1.0015, .5, 'sine'], [2, .22, 'sine'], [3, .055, 'sine']];
+      for (const [ratio, amp, type] of partials) {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = type; o.frequency.value = f * ratio; o.detune.value = (Math.random() - .5) * 3.5;
+        g.gain.value = amp; o.connect(g); g.connect(lp);
+        o.start(when); o.stop(when + dur + .06); nodes.push(o, g);
+      }
+      this.track(nodes);
+    }
+
+    bass(when, midi, dur, vel) {
+      const ac = this.ac, o = ac.createOscillator(), g = ac.createGain(), lp = ac.createBiquadFilter();
+      o.type = 'sine'; o.frequency.value = midiFreq(midi); lp.type = 'lowpass'; lp.frequency.value = 320;
+      g.gain.setValueAtTime(.0001, when); g.gain.linearRampToValueAtTime(vel * .42, when + .22); g.gain.exponentialRampToValueAtTime(.0001, when + dur);
+      o.connect(lp); lp.connect(g); g.connect(this.musicBus);
+      o.start(when); o.stop(when + dur + .05); this.track([o, g, lp]);
+    }
+
+    scheduleEnvelope(t) {
+      const now = this.ac.currentTime, base = .94, g = this.master.gain;
+      g.cancelScheduledValues(now);
+      const valAt = pt => base * smooth(0, 1.2, pt) * (1 - smooth(58, 60, pt));
+      g.setValueAtTime(Math.max(.0001, valAt(t)), now);
+      for (const pt of [1.2, 58, 58.5, 59, 59.5, 60]) {
+        if (pt > t) g.linearRampToValueAtTime(Math.max(0, valAt(pt)), now + (pt - t));
+      }
+    }
+
+    syncScore(t) { this.scoreIdx = this.score.findIndex(e => e.t >= t - .001); if (this.scoreIdx < 0) this.scoreIdx = this.score.length; }
+
+    stopVoices() {
+      for (const v of this.voices) { try { v.nodes[0].stop(); } catch (_) {} }
+      this.voices.clear();
+      if (this.localSource) { try { this.localSource.stop(); } catch (_) {} try { this.localSource.disconnect(); } catch (_) {} this.localSource = null; }
+    }
+
+    startAt(t) {
+      this.stopVoices(); this.syncScore(t); this.scheduleEnvelope(t);
+      if (this.localBuffer) {
+        const src = this.ac.createBufferSource(); src.buffer = this.localBuffer; src.loop = true;
+        src.connect(this.musicBus); src.start(0, mod(t, this.localBuffer.duration)); this.localSource = src;
+      }
+      this.update(t, true);
+      return this.ac.currentTime - t;
+    }
+
+    pause() {
+      if (!this.initialized) return;
+      const now = this.ac.currentTime, g = this.master.gain;
+      g.cancelScheduledValues(now); g.setValueAtTime(g.value, now); g.linearRampToValueAtTime(0, now + .06);
+      this.stopVoices();
+    }
+
+    update(t, playing) {
+      if (!this.initialized || !playing || this.localBuffer) return;
+      const now = this.ac.currentTime, horizon = t + .22;
+      while (this.scoreIdx < this.score.length && this.score[this.scoreIdx].t < horizon) {
+        const e = this.score[this.scoreIdx++];
+        if (e.t < t - .08) continue;
+        const when = Math.max(now + .008, now + (e.t - t));
+        if (e.kind === 'bass') this.bass(when, e.midi, e.dur, e.vel);
+        else this.piano(when, e.midi, e.dur, e.vel, e.kind === 'bell');
+      }
+    }
+
+    async loadMp3(file) {
+      await this.resume();
+      const ab = await file.arrayBuffer();
+      this.localBuffer = await this.ac.decodeAudioData(ab.slice(0));
+      this.localName = file.name;
+    }
+    clearLocal() { this.localBuffer = null; this.localName = ''; this.pause(); }
+    getAudioTracks() { return this.initialized ? this.streamDest.stream.getAudioTracks() : []; }
+  }
+
+  const sound = new SoundEngine();
+
+  // ============================================================
+  // 表单绑定、照片管理、播放 / 暂停、导出与倒计时
+  // ============================================================
+  let currentTime = 0, playing = false, exporting = false, clockOffset = 0;
+  const playBtn = document.getElementById('playBtn');
+  const musicBtn = document.getElementById('musicBtn');
+  const exportBtn = document.getElementById('exportBtn');
+  const musicInput = document.getElementById('musicInput');
+  const seekBar = document.getElementById('seekBar');
+  const timeLabel = document.getElementById('timeLabel');
+  const statusText = document.getElementById('statusText');
+  const countdownEl = document.getElementById('countdown');
+  const photoInput = document.getElementById('photoInput');
+  const photoList = document.getElementById('photoList');
+  const photoHint = document.getElementById('photoHint');
+
+  // 初始化表单值并绑定实时预览
+  document.querySelectorAll('[data-field]').forEach(el => {
+    el.value = CONFIG[el.dataset.field];
+    el.addEventListener('input', () => { CONFIG[el.dataset.field] = el.value; renderFilm(currentTime); });
+  });
+  document.querySelectorAll('[data-month]').forEach(el => {
+    const i = Number(el.dataset.month); el.value = CONFIG.months[i].month;
+    el.addEventListener('input', () => { CONFIG.months[i].month = el.value; renderFilm(currentTime); });
+  });
+  document.querySelectorAll('[data-copy]').forEach(el => {
+    const i = Number(el.dataset.copy); el.value = CONFIG.months[i].text;
+    el.addEventListener('input', () => { CONFIG.months[i].text = el.value; renderFilm(currentTime); });
+  });
+
+  function renderPhotoList() {
+    photoList.innerHTML = '';
+    photos.forEach((p, i) => {
+      const li = document.createElement('li');
+      const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = `${String(i + 1).padStart(2, '0')}`;
+      const name = document.createElement('span'); name.className = 'name'; name.textContent = p.name; name.title = p.name;
+      const del = document.createElement('button'); del.type = 'button'; del.textContent = '×'; del.title = '移除这张照片';
+      del.addEventListener('click', () => { photos.splice(i, 1); renderPhotoList(); renderFilm(currentTime); });
+      li.append(tag, name, del); photoList.appendChild(li);
+    });
+    photoHint.textContent = photos.length
+      ? `已载入 ${photos.length} 张照片（已转三色胶片色调）。3 张照片时每幕 1 张；4–6 张时自动均衡分配到 3 月 / 8 月 / 12 月。`
+      : '未传照片时，使用几何光影、声波律动与灯火剪影。上传后自动做三色胶片调色、缓慢推拉与拍立得组合。';
+  }
+
+  document.getElementById('choosePhotosBtn').addEventListener('click', () => photoInput.click());
+  document.getElementById('clearPhotosBtn').addEventListener('click', () => { photos.length = 0; photoInput.value = ''; renderPhotoList(); renderFilm(currentTime); });
+  photoInput.addEventListener('change', async () => {
+    const files = Array.from(photoInput.files || []).slice(0, 6);
+    if (!files.length) return;
+    statusText.textContent = `正在调色并处理 ${files.length} 张照片…`;
+    for (const file of files) {
+      try {
+        const img = await loadImageFromFile(file);
+        const tone = makeDuotone(img);
+        if (img.close) img.close();
+        photos.push({ id: photoUid++, name: file.name, tone, sprite: null });
+        if (photos.length >= 6) break;
+      } catch (err) {
+        statusText.textContent = `照片「${file.name}」读取失败：${err.message || '格式不支持'}`;
+      }
+    }
+    photoInput.value = ''; renderPhotoList(); renderFilm(currentTime);
+    statusText.textContent = `已应用 ${photos.length} 张照片。点击时间轴旁的「3月 / 8月 / 12月」即可预览推拉与拍立得效果。`;
+  });
+
+  function updateHUD() {
+    seekBar.value = currentTime.toFixed(2);
+    timeLabel.textContent = `${currentTime.toFixed(1).padStart(4, '0')} / 60.0s`;
+    playBtn.textContent = '▶ 播放 / 暂停';
+    playBtn.style.background = playing ? 'rgba(244,185,66,.24)' : '';
+    if (!exporting) countdownEl.textContent = '';
+  }
+
+  async function startPlaybackAt(t) {
+    await sound.resume();
+    currentTime = clamp(t, 0, 59.995);
+    clockOffset = sound.startAt(currentTime);
+    playing = true; updateHUD();
+  }
+  function pausePlayback() { playing = false; sound.pause(); updateHUD(); }
+
+  playBtn.addEventListener('click', async () => {
+    if (exporting) return;
+    try {
+      if (playing) pausePlayback();
+      else await startPlaybackAt(currentTime >= 59.95 ? 0 : currentTime);
+    } catch (err) { statusText.textContent = `音频启动失败：${err.message}`; }
+  });
+
+  musicBtn.addEventListener('click', () => { if (!exporting) musicInput.click(); });
+  musicInput.addEventListener('change', async () => {
+    const f = musicInput.files && musicInput.files[0]; if (!f) return;
+    statusText.textContent = `正在解码本地配乐：${f.name}…`;
+    try {
+      const wasPlaying = playing;
+      await sound.loadMp3(f);
+      document.getElementById('trackName').textContent = `本地配乐：${f.name}`;
+      document.getElementById('restoreSynthBtn').hidden = false;
+      statusText.textContent = '已切换为本地配乐（循环铺满 60 秒，末尾 2 秒同步淡出并写入导出音轨）。';
+      if (wasPlaying) clockOffset = sound.startAt(currentTime);
+    } catch (err) { statusText.textContent = `无法解码该音频：${err.message}`; }
+    musicInput.value = '';
+  });
+  document.getElementById('restoreSynthBtn').addEventListener('click', () => {
+    sound.clearLocal();
+    document.getElementById('trackName').textContent = 'C 大调钢琴 · 内置合成';
+    document.getElementById('restoreSynthBtn').hidden = true;
+    statusText.textContent = '已恢复 Web Audio 合成 C 大调钢琴琶音。';
+  });
+
+  document.querySelectorAll('[data-jump]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (exporting) return;
+      currentTime = Number(btn.dataset.jump);
+      if (playing) clockOffset = sound.startAt(currentTime);
+      renderFilm(currentTime); updateHUD();
+    });
+  });
+  seekBar.addEventListener('input', () => {
+    if (exporting) return;
+    currentTime = Number(seekBar.value);
+    if (playing) clockOffset = sound.startAt(currentTime);
+    renderFilm(currentTime); updateHUD();
+  });
+
+  window.addEventListener('keydown', e => {
+    if (e.code === 'Space' && !/INPUT|TEXTAREA|BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); playBtn.click(); }
+  });
+
+  function pickMime() {
+    if (typeof MediaRecorder === 'undefined') return '';
+    // 优先 video/mp4 的 H.264(avc1) + AAC，避免部分 Chrome 将裸 video/mp4 映射为 MP4 容器内的 VP9
+    const list = [
+      'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+      'video/mp4;codecs=avc1,mp4a',
+      'video/mp4',
+      'video/webm;codecs=vp9,opus',
+      'video/webm'
+    ];
+    return list.find(m => MediaRecorder.isTypeSupported(m)) || '';
+  }
+
+  async function exportFilm() {
+    if (exporting) return;
+    if (typeof MediaRecorder === 'undefined' || !canvas.captureStream) {
+      statusText.textContent = '当前浏览器不支持 MediaRecorder，请使用最新版 Chrome / Edge / Safari。'; return;
+    }
+    let recorder = null, vStream = null, donePromise = null;
+    try {
+      pausePlayback();
+      await sound.resume();
+      const mime = pickMime();
+      vStream = canvas.captureStream(FPS);
+      const mixed = new MediaStream([...vStream.getVideoTracks(), ...sound.getAudioTracks()]);
+      const opts = { videoBitsPerSecond: 16000000, audioBitsPerSecond: 192000 };
+      if (mime) opts.mimeType = mime;
+      try { recorder = new MediaRecorder(mixed, opts); } catch (_) { recorder = new MediaRecorder(mixed, mime ? { mimeType: mime } : undefined); }
+      const chunks = [];
+      recorder.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+      donePromise = new Promise(resolve => { recorder.onstop = resolve; });
+
+      exporting = true;
+      playBtn.disabled = true; musicBtn.disabled = true; exportBtn.disabled = true; seekBar.disabled = true;
+      recorder.start(1000);
+      await startPlaybackAt(0);
+      statusText.textContent = `正在实时导出 ${mime.includes('mp4') || !mime ? 'MP4' : 'WebM（当前浏览器回退）'} · 请保持标签页在前台`;
+
+      await new Promise(resolve => {
+        const check = () => {
+          if (!exporting) return resolve();
+          const left = Math.max(0, Math.ceil(DURATION - currentTime));
+          countdownEl.textContent = `剩余 ${left} 秒`;
+          if (currentTime >= DURATION) resolve(); else requestAnimationFrame(check);
+        };
+        requestAnimationFrame(check);
+      });
+
+      renderFilm(DURATION);
+      await new Promise(r => setTimeout(r, 120));
+      if (recorder.state !== 'inactive') recorder.stop();
+      await donePromise;
+      exporting = false;
+      vStream.getTracks().forEach(t => t.stop());
+
+      const actualType = recorder.mimeType || mime || 'video/webm';
+      const ext = actualType.includes('mp4') ? 'mp4' : 'webm';
+      const blob = new Blob(chunks, { type: actualType });
+      const url = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = url; a.download = `my-2026-film.${ext}`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+
+      countdownEl.textContent = '已完成';
+      statusText.textContent = `导出完成：my-2026-film.${ext}（${(blob.size / 1048576).toFixed(1)} MB，${actualType}）`;
+      currentTime = 0; renderFilm(0); updateHUD();
+      countdownEl.textContent = '已完成';
+    } catch (err) {
+      exporting = false; pausePlayback();
+      if (recorder && recorder.state !== 'inactive') try { recorder.stop(); } catch (_) {}
+      if (vStream) vStream.getTracks().forEach(t => t.stop());
+      statusText.textContent = `导出失败：${err.message}`;
+      countdownEl.textContent = '';
+    } finally {
+      playBtn.disabled = false; musicBtn.disabled = false; exportBtn.disabled = false; seekBar.disabled = false;
+      updateHUD();
+    }
+  }
+  exportBtn.addEventListener('click', exportFilm);
+
+  function loop() {
+    if (playing) {
+      currentTime = sound.ac ? clamp(sound.ac.currentTime - clockOffset, 0, DURATION) : Math.min(DURATION, currentTime + 1 / 60);
+      sound.update(currentTime, true);
+      renderFilm(currentTime);
+      updateHUD();
+      if (currentTime >= DURATION) { playing = false; sound.pause(); updateHUD(); }
+    }
+    requestAnimationFrame(loop);
+  }
+
+  // 自动化抽帧接口（不写入成片画面）
+  window.__my2026 = {
+    CONFIG,
+    renderAt(sec) { if (!exporting) { pausePlayback(); currentTime = clamp(sec, 0, DURATION); renderFilm(currentTime); updateHUD(); } },
+    seek(sec) { currentTime = clamp(sec, 0, DURATION); renderFilm(currentTime); updateHUD(); },
+    getState: () => ({ currentTime, playing, exporting, photos: photos.length })
+  };
+
+  renderFilm(0);
+  updateHUD();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

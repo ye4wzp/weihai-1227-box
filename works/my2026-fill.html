@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>我的 2026 · 60 秒纪念片</title>
+<style>
+:root{--bg:#0F1115;--iv:#F6F3EC;--am:#FFC21F;--dim:#A9A59B;--line:rgba(246,243,236,.22)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--iv);font:17px/1.6 "PingFang SC","Microsoft YaHei UI","Noto Sans SC",sans-serif}
+main{max-width:1120px;margin:auto;padding:36px 28px 60px;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:56px;align-items:start}
+h1{font:700 38px/1.25 "Songti SC","Noto Serif SC",SimSun,serif;margin:0 0 6px}
+h2{font-size:18px;margin:30px 0 10px;color:var(--am)}
+p{margin:0;color:var(--dim)}
+label{display:grid;grid-template-columns:104px 1fr;gap:14px;align-items:baseline;margin-top:8px;color:var(--dim);font-size:15px}
+input[type=text]{width:100%;background:none;border:0;border-bottom:1px solid var(--line);color:var(--iv);font:inherit;font-size:18px;padding:7px 0;border-radius:0}
+input[type=text]:focus{outline:0;border-color:var(--am)}
+button,.pick{font:inherit;font-weight:600;border:0;border-radius:6px;padding:11px 20px;cursor:pointer;background:rgba(246,243,236,.13);color:var(--iv);display:inline-block}
+button.go{background:var(--am);color:#1b1405}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,.pick:focus-within{outline:2px solid var(--am);outline-offset:3px}
+.pick input{position:absolute;opacity:0;width:1px;height:1px}
+#thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:14px;margin-top:14px}
+#thumbs{align-items:end}
+.ph{position:relative;cursor:crosshair}
+.ph img{width:100%;height:auto;border-radius:4px;display:block}
+.ph i{position:absolute;width:16px;height:16px;margin:-8px;border-radius:50%;border:2px solid #fff;background:rgba(238,63,43,.85);pointer-events:none}
+#thumbs small{display:block;color:var(--dim);font-size:13px;margin:4px 0}
+#thumbs button{padding:2px 9px;font-size:15px;margin-right:4px}
+aside{position:sticky;top:28px}
+canvas{width:100%;aspect-ratio:9/16;display:block;background:#000;border-radius:6px}
+.acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+#msg{margin-top:12px;min-height:3.2em;color:var(--iv);font-size:15px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr);gap:28px;padding:24px 18px 48px}aside{position:static;max-width:360px;width:100%;margin:auto}label{grid-template-columns:1fr;gap:0}}
+</style>
+</head>
+<body>
+<main>
+<section>
+  <h1>我的 2026</h1>
+  <p>选照片，写五句话，导出一支 60 秒竖屏短片。照片只在这台设备上处理，不会上传。</p>
+
+  <h2>1. 选 5–8 张照片</h2>
+  <span class="pick" id="pick" role="button"><input type="file" id="files" accept="image/*" multiple aria-label="选照片">选照片</span>
+  <div id="thumbs"></div>
+  <p id="tip" hidden style="margin-top:8px;font-size:15px">点一下照片里最重要的地方，画面就对准那里。</p>
+
+  <h2>2. 写五句话</h2>
+  <p style="font-size:15px">写上月份，比如“三月，……”，画面里就会出现大大的“3 月”。</p>
+  <label>开头问一句<input type="text" id="s0" maxlength="26" value="这一年，你最不想忘掉哪一天？"></label>
+  <label>第一件事<input type="text" id="s1" maxlength="26" placeholder="例：三月，第一次把想法说出口"></label>
+  <label>第二件事<input type="text" id="s2" maxlength="26" placeholder="例：七月，做坏了三版"></label>
+  <label>第三件事<input type="text" id="s3" maxlength="26" placeholder="例：十一月，有人为它鼓了掌"></label>
+  <label>说给 2027<input type="text" id="s4" maxlength="26" placeholder="例：2027，继续往前走"></label>
+  <label>署名<input type="text" id="name" maxlength="16" placeholder="你的名字"></label>
+
+  <h2>3. 换成自己的歌（可以不选）</h2>
+  <span class="pick" role="button"><input type="file" id="song" accept="audio/*" aria-label="选一首歌">选一首歌</span>
+  <p id="songname" style="margin-top:8px">不选就用自带的配乐。</p>
+</section>
+<aside>
+  <canvas id="c" width="1080" height="1920"></canvas>
+  <div class="acts"><button id="play">预览</button><button id="save" class="go">导出视频</button></div>
+  <div id="msg" role="status"></div>
+</aside>
+</main>
+<script>
+// ===== 想改风格，先改这一段：颜色、字体、每一幕的起止秒数 =====
+const COLOR = { paper: '#FFF4E3', ink: '#17130F', acts: ['#EE3F2B', '#FFC21F', '#0F7F62'] }; // 米白、墨黑、三件事各一个颜色
+const FONT = '"PingFang SC","Microsoft YaHei UI","Source Han Sans SC","Noto Sans SC",sans-serif';
+const TOTAL = 60, HOOK = 5, ACTS = [[5, 20], [20, 35], [35, 50]], CARD = 3, BEAT = 2; // CARD：大数字停几秒；BEAT：几秒换一个画面
+// =============================================================
+
+const W = 1080, H = 1920, $ = id => document.getElementById(id), cv = $('c'), g = cv.getContext('2d');
+const FIELDS = ['s0', 's1', 's2', 's3', 's4', 'name'];
+let photos = [], songBuf = null, pianoBuf = null, ac = null, run = null;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const seg = (t, a, b) => { const x = clamp((t - a) / (b - a)); return x * x * (3 - 2 * x); };
+const lin = (t, a, b) => clamp((t - a) / (b - a)), out = k => 1 - (1 - clamp(k)) ** 4, pop = k => { k = clamp(k); return 1 + 2.6 * (k - 1) ** 3 + 1.6 * (k - 1) ** 2; }, mix = (a, b, k) => a + (b - a) * k, rnd = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const val = i => $(FIELDS[i]).value.trim() || $(FIELDS[i]).placeholder.replace('例：', '');
+const say = m => { $('msg').textContent = m; };
+
+// 照片缩到够用的大小，再备一张小方图，拼照片墙用。fx、fy 是画面要对准的位置
+function makePhoto(img, name) {
+  const k = Math.min(1, 2400 / Math.max(img.width, img.height)), im = document.createElement('canvas');
+  im.width = Math.round(img.width * k); im.height = Math.round(img.height * k); im.getContext('2d').drawImage(img, 0, 0, im.width, im.height);
+  return tiny({ im, name, fx: .5, fy: .42 });
+}
+function tiny(p) { const c = p.small || (p.small = document.createElement('canvas')); c.width = c.height = 216; cover(c.getContext('2d'), p.im, 0, 0, 216, 216, p.fx, p.fy, 1.1); return p; }
+function cover(q, im, x, y, w, h, fx = .5, fy = .5, z = 1) { const k = Math.max(w / im.width, h / im.height) * z, sw = w / k, sh = h / k; q.imageSmoothingQuality = 'high'; q.drawImage(im, clamp(fx * im.width - sw / 2, 0, im.width - sw), clamp(fy * im.height - sh / 2, 0, im.height - sh), sw, sh, x, y, w, h); }
+const box = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+const at = (x, y, r, z, f) => { if (z <= 0) return; g.save(); g.translate(x, y); g.rotate(r); g.scale(z, z); f(); g.restore(); };
+const onColor = i => i === 1 ? COLOR.ink : COLOR.paper;
+const words = window.Intl && Intl.Segmenter ? new Intl.Segmenter('zh', { granularity: 'word' }) : null;
+function lines(s, size, max) { // 优先在标点后换行，不把一个词拆成两半
+  g.font = `900 ${size}px ${FONT}`; const cs = [...s], out = []; let rest = cs;
+  while (g.measureText(rest.join('')).width > max) {
+    const need = Math.ceil(g.measureText(rest.join('')).width / max), ideal = Math.ceil(rest.length / need); let cut = 0, best = 1e9; const ok = new Set(); if (words) for (const w of words.segment(rest.join(''))) ok.add([...rest.join('').slice(0, w.index)].length);
+    for (let i = 2; i <= rest.length - 2; i++) { if (g.measureText(rest.slice(0, i).join('')).width > max) break; if (/[，。？！、：；,.?!]/.test(rest[i])) continue; const score = Math.abs(i - ideal) - (/[，。？！；,.?!]/.test(rest[i - 1]) ? 6 : 0) + (words && !ok.has(i) ? 5 : 0); if (score < best) { best = score; cut = i; } }
+    if (!cut) break; out.push(rest.slice(0, cut).join('').trim()); rest = rest.slice(cut);
+  }
+  out.push(rest.join('').trim()); return out;
+}
+// 色带字：一行一条，像贴上去的胶带。y 是最后一行的位置，行数多就往上长
+function tape(s, y, size, bg, fg, t, o = {}) {
+  if (!s) return; const L = lines(s, size, 860), h = size * 1.42; g.textBaseline = 'middle'; g.textAlign = 'left';
+  L.forEach((l, i) => { const k = out(lin(t, i * .22, i * .22 + .3)); if (k <= 0) return; g.font = `900 ${size}px ${FONT}`; const w = g.measureText(l).width + size * .62, x = o.center ? (W - w) / 2 : 65; at(x, y - (L.length - 1 - i) * h, -.026, 1, () => { g.beginPath(); g.rect(0, -h / 2, w * k, h); g.clip(); box(0, -h / 2, w, h, bg); g.fillStyle = fg; g.fillText(l, size * .31, size * .04); }); });
+}
+const CN = { 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10, 十一: 11, 十二: 12 };
+function month(s) { const m = s.match(/^(十[一二]?|[一二三四五六七八九]|1[0-2]|[1-9])月(份)?[，,、：: ]*/); return m && s.length > m[0].length ? { n: String(CN[m[1]] || m[1]), rest: s.slice(m[0].length) } : null; }
+function split() { // 照片按顺序分给三幕，多出来的先给后面
+  const n = photos.length; if (!n) return [[], [], []]; if (n < 3) return [0, 1, 2].map(i => [photos[i % n]]);
+  const c = [0, 1, 2].map(i => Math.floor(n / 3) + (i >= 3 - n % 3 ? 1 : 0)); let k = 0; return c.map(m => photos.slice(k, k += m));
+}
+// 一张照片铺满屏。横着拍的左右移动，把两边都带到；竖着拍的慢慢推近
+function full(p, u, near) { const wide = p.im.width / p.im.height > .8, k = u / BEAT, z = (near ? 1.5 : 1.02) + .05 * k + .07 * (1 - out(lin(u, 0, .4))); cover(g, p.im, 0, 0, W, H, wide && !near ? mix(Math.max(.2, p.fx - .16), Math.min(.8, p.fx + .16), seg(k, 0, 1)) : p.fx, p.fy, z); }
+// 两三张上下叠放，轮流从左右滑进来
+function stack(ps, u) { box(0, 0, W, H, COLOR.paper); const n = ps.length, gap = 14, h = (H - gap * (n - 1)) / n; ps.forEach((p, i) => { const k = out(lin(u, i * .25, i * .25 + .35)); if (k <= 0) return; g.save(); g.translate((i % 2 ? 1 : -1) * W * (1 - k), i * (h + gap)); cover(g, p.im, 0, 0, W, h, p.fx, p.fy, 1.05 + .02 * u); g.restore(); }); }
+// 每件事开头的大数字：句子以“三月”开头就显示 3 月，否则显示第几件
+function card(i, u, p) {
+  const m = month(val(i + 1)), ink = onColor(i); box(0, 0, W, H, COLOR.acts[i]); g.save(); g.translate(W / 2, 900); g.rotate(u * .12); g.fillStyle = i === 1 ? 'rgba(0,0,0,.08)' : 'rgba(255,255,255,.12)'; for (let k = 0; k < 18; k++) { g.rotate(Math.PI / 9); g.beginPath(); g.moveTo(0, 0); g.lineTo(1700, -140); g.lineTo(1700, 140); g.fill(); } g.restore();
+  const num = m ? m.n : String(i + 1); g.textAlign = 'center'; g.textBaseline = 'middle';
+  at(num.length > 1 ? 360 : 280, 400, -.04, pop(lin(u, 0, .4)), () => { g.font = `900 ${num.length > 1 ? 520 : 640}px "DIN Condensed","Arial Black",${FONT}`; g.fillStyle = ink; const nw = g.measureText(num).width, mw = num.length > 1 ? 520 : 440; if (nw > mw) g.scale(mw / nw, 1); g.fillText(num, 0, 0); }); if (m) at(num.length > 1 ? 800 : 640, 270, 0, pop(lin(u, .2, .55)), () => { g.font = `900 230px ${FONT}`; g.fillStyle = ink; g.fillText('月', 0, 0); });
+  if (p) at(W / 2 + 40, 1010, .045 + .012 * Math.sin(u * 3), pop(lin(u, .35, .8)), () => { g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 44; g.shadowOffsetY = 18; box(-400, -330, 800, 660, '#fff'); g.shadowColor = 'transparent'; cover(g, p.im, -374, -304, 748, 608, p.fx, p.fy, 1.02 + .02 * u); });
+  tape(m ? m.rest : val(i + 1), 1690, 100, i === 1 ? COLOR.ink : COLOR.paper, COLOR.acts[i], u - .8);
+}
+const DIGIT = { 2: '01110100010000100010001000100011111', 0: '01110100011000110001100011000101110', 6: '01110100001000011110100011000101110', 7: '11111000010001000100010000100001000' };
+const spots = (d, x, y) => [...DIGIT[d]].flatMap((b, i) => b === '1' ? [[x + i % 5, y + Math.floor(i / 5)]] : []), FIXED = [...spots(2, 0, 0), ...spots(0, 6, 0), ...spots(2, 0, 8)], SIX = spots(6, 6, 8), SEVEN = spots(7, 6, 8);
+function ending(u) { // 照片拼成 2026，再翻成 2027
+  box(0, 0, W, H, COLOR.paper); const z = 88, n = photos.length, cell = (x, y, k, sc = 1, r = 0) => at(W / 2 - 5 * z + x * z, 190 + (y + .5) * z, r, sc, () => { if (n) g.drawImage(photos[k % n].small, -z / 2 + 2, -z / 2 + 2, z - 4, z - 4); else box(-z / 2 + 2, -z / 2 + 2, z - 4, z - 4, COLOR.acts[k % 3]); });
+  const fly = ([x, y], k) => { const e = out(lin(u, rnd(k) * .8, rnd(k) * .8 + .7)), a = rnd(k * 3.3) * 6.28, d = 17 * (1 - e); if (e > 0) cell(x + Math.cos(a) * d, y + Math.sin(a) * d, k, 1, (1 - e) * 3); };
+  FIXED.forEach(fly); const m = lin(u, 3, 3.9); SIX.forEach((p, i) => { const k = 100 + i, q = SEVEN[i], e = seg(m * 1.4 - rnd(i) * .4, 0, 1); if (!m) fly(p, k); else if (q) cell(mix(p[0], q[0], e), mix(p[1], q[1], e) - Math.sin(e * 3.14) * .8, k); else cell(p[0], p[1] + e * e * 9, k, 1 - e, e * 2); });
+  tape(val(4), 1690, 96, COLOR.acts[0], COLOR.paper, u - 3.6, { center: true }); const nm = $('name').value.trim(), a = seg(u, 4.6, 5.3); if (nm && a) { g.save(); g.globalAlpha = a; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = COLOR.ink; g.font = `700 48px ${FONT}`; g.fillText(nm, W / 2, 1826); g.restore(); }
+}
+function opening(t) { // 照片墙滚动，停下来问第一句
+  box(0, 0, W, H, COLOR.ink); const n = photos.length, z = 216, off = 900 * (1 - (1 - lin(t, 0, 4)) ** 3); if (n) for (let c = 0; c < 5; c++) for (let r = -1; r < 15; r++) { const y = r * z + (c % 2 ? -1 : 1) * off, k = Math.floor(y / (z * 15)), yy = y - k * z * 15 - z * 2; if (yy < H) g.drawImage(photos[((r + 1) * 5 + c * 3) % n].small, c * z, yy, z, z); }
+  box(0, 0, W, H, `rgba(23,19,15,${n ? .3 : 0})`); tape(val(0), 1080, 108, COLOR.acts[1], COLOR.ink, t - .6, { center: true }); const f = lin(t, 4.7, 5); if (f) box(0, 0, W, H, `rgba(255,244,227,${f})`);
+}
+function render(t) {
+  g.globalAlpha = 1; box(0, 0, W, H, COLOR.paper);
+  if (t < HOOK) return opening(t); if (t >= ACTS[2][1]) return ending(t - ACTS[2][1]);
+  const i = ACTS.findIndex(a => t < a[1]), u = t - ACTS[i][0], P = split()[i], m = month(val(i + 1)); if (u < CARD || !P.length) return card(i, u, P[0]);
+  const [a, b = a, c = b] = P, v = u - CARD, k = Math.floor(v / BEAT), w = v - k * BEAT, n = P.length;
+  [n === 1 ? () => full(a, w) : () => full(a, w), n === 1 ? () => full(a, w, 1) : () => full(b, w), n === 1 ? () => stack([a, { ...a, fx: 1 - a.fx, fy: .7 }], w) : n === 2 ? () => stack([a, b], w) : () => full(c, w), n < 3 ? () => full(a, w, n > 1) : () => stack([a, b, c], w), n === 1 ? () => full(a, w, 1) : () => full(b, w, 1), n === 1 ? () => full(a, w) : n === 2 ? () => stack([b, a], w) : () => full(c, w, 1)][Math.min(5, k)]();
+  tape(m ? m.rest : val(i + 1), 1690, 100, i === 1 ? COLOR.ink : COLOR.paper, COLOR.acts[i], 9); if (m) tape(m.n + ' 月', 130, 52, COLOR.acts[i], onColor(i), 9);
+}
+
+// 自带配乐：每分钟 120 拍，换画面正好落在拍子上。只用有音高的声音
+let pianoJob = null, busy = false;
+function piano() {
+  if (pianoBuf) return Promise.resolve(pianoBuf);
+  if (pianoJob) return pianoJob;
+  return pianoJob = (async () => {
+    const x = new OfflineAudioContext(2, 44100 * TOTAL, 44100), bus = x.createGain(), dl = x.createDelay(), fb = x.createGain(); dl.delayTime.value = .25; fb.gain.value = .22; bus.connect(x.destination); bus.connect(dl); dl.connect(fb); fb.connect(dl); fb.connect(x.destination);
+    const note = (m, t, d, v, hs) => { if (t >= TOTAL) return; const f = 440 * 2 ** ((m - 69) / 12); hs.forEach(([k, a]) => { const o = x.createOscillator(), e = x.createGain(); o.frequency.value = f * k; e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(v * a, t + .006); e.gain.exponentialRampToValueAtTime(.0002, t + d / Math.sqrt(k)); o.connect(e); e.connect(bus); o.start(t); o.stop(t + d + .05); }); };
+    const PNO = [[1, 1], [2, .35], [3, .14], [4, .06]], MAR = [[1, 1], [4, .22]], BAS = [[1, 1], [2, .4]], kick = (t, v) => { const o = x.createOscillator(), e = x.createGain(); o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(44, t + .1); e.gain.setValueAtTime(v, t); e.gain.exponentialRampToValueAtTime(.0005, t + .24); o.connect(e); e.connect(x.destination); o.start(t); o.stop(t + .26); };
+    const CH = [[36, 60, 64, 67], [33, 60, 64, 69], [41, 60, 65, 69], [43, 59, 62, 67]], TH = [[[0, 76, .5], [.5, 79, .5], [1, 84, .75], [1.75, 83, .25]], [[0, 81, .75], [.75, 79, .25], [1, 76, .5], [1.5, 72, .5]], [[0, 77, .5], [.5, 76, .5], [1, 74, .5], [1.5, 72, .5]], [[0, 74, 1.25], [1.25, 76, .25], [1.5, 79, .5]]];
+    for (let b = 0; b < 30; b++) { const t = b * 2, c = CH[b % 4], main = t >= 4 && t < 50, end = t >= 50; if (t < 56) for (let q = 0; q < 8; q++) note(c[1 + [0, 1, 2, 1, 0, 2, 1, 2][q]] + (t < 4 ? 0 : 12), t + q * .25, .32, (main ? .13 : .1), MAR);
+      if (main) for (let q = 0; q < 4; q++) { kick(t + q * .5, .5); note(c[0] + (q === 3 ? 7 : 0), t + q * .5, .4, .26, BAS); } if (main && t >= 8 || end && t < 58) for (const [o, m, d] of TH[b % 4]) note(m, t + o, d + .7, t >= 35 ? .2 : .16, PNO); if (end) { note(c[0] + 12, t, 2.4, .2, PNO); [1, 2, 3].forEach(k => note(c[k], t, 2.2, .09, PNO)); } }
+    for (const t of [5, 20, 35, 50]) { kick(t, .9); [48, 60, 64, 67, 72].forEach(m => note(m, t, 1.6, .15, PNO)); } [48, 60, 67, 72, 84].forEach(m => note(m, 58, 2, .16, PNO));
+    const b = await x.startRendering(); let top = 0; for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < d.length; i++) { const v = Math.abs(d[i]); if (v > top) top = v; } }
+    for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = Math.tanh(d[i] / top * 3.4) * .86; }
+    return pianoBuf = b;
+  })().catch(e => { pianoJob = null; throw e; });
+}
+async function start(rec) {
+  if (run) return stop();
+  if (busy) return;
+  busy = true; $('play').disabled = $('save').disabled = true;
+  let buf;
+  try {
+    ac = ac || new AudioContext(); await ac.resume();
+    say(!songBuf && !pianoBuf ? '正在合成自带配乐（约 5 秒）…' : (rec ? '正在准备…' : ''));
+    buf = songBuf || await piano();
+    if (!rec) say('');
+  } catch (e) {
+    busy = false; $('play').disabled = $('save').disabled = false;
+    return say('声音初始化失败，请刷新页面或用新版 Chrome / Edge 打开。');
+  }
+  busy = false; $('play').disabled = false;
+  const src = ac.createBufferSource(), vol = ac.createGain(), t0 = ac.currentTime + .15; src.buffer = buf; src.loop = buf.duration < TOTAL; vol.gain.setValueAtTime(.9, t0); vol.gain.setValueAtTime(.9, t0 + TOTAL - 3); vol.gain.linearRampToValueAtTime(0, t0 + TOTAL - .2); src.connect(vol); vol.connect(ac.destination);
+  run = { src, raf: 0, rec: null, ok: false }; render(0);
+  if (rec) {
+    const type = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1.4D0028,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
+    if (!type) { stop(); return say('这个浏览器不能导出。换新版 Chrome 或 Edge 打开，或者全屏录屏也行。'); }
+    const dest = ac.createMediaStreamDestination(); vol.connect(dest); const st = cv.captureStream(30); dest.stream.getAudioTracks().forEach(a => st.addTrack(a));
+    const r = run.rec = new MediaRecorder(st, { mimeType: type, videoBitsPerSecond: 8e6, audioBitsPerSecond: 192000 }), parts = [], me = run;
+    r.ondataavailable = e => e.data.size && parts.push(e.data);
+    r.onstop = () => { st.getTracks().forEach(k => k.stop()); if (!me.ok) return; const mp4 = type.includes('mp4'), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(parts, { type: type.split(';')[0] })); a.download = `${$('name').value.trim() || '我'}_我的2026.${mp4 ? 'mp4' : 'webm'}`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); say(mp4 ? '导出好了，在下载文件夹里。传到手机，从头看一遍再发。' : '导出好了，但这个浏览器只能存成 webm。用剪映打开再导出一次，就是 MP4。'); };
+    r.start(1000);
+  }
+  src.start(t0); $('play').textContent = '停止'; $('save').disabled = true; FIELDS.forEach(f => $(f).disabled = !!rec);
+  const loop = () => { const t = ac.currentTime - t0; if (t >= TOTAL) { render(TOTAL - .01); run.ok = true; return stop(); } render(Math.max(0, t)); if (rec) say(`正在导出，还剩 ${Math.ceil(TOTAL - t)} 秒。别切换窗口。`); run.raf = requestAnimationFrame(loop); }; loop();
+}
+function stop() { if (!run) return; const r = run; run = null; cancelAnimationFrame(r.raf); try { r.src.stop(); } catch (e) {} if (r.rec && r.rec.state !== 'inactive') r.rec.stop(); $('play').textContent = '预览'; $('save').disabled = false; FIELDS.forEach(f => $(f).disabled = false); if (!r.ok) still(); }
+document.addEventListener('visibilitychange', () => { if (document.hidden && run && run.rec) { stop(); say('刚才切走了窗口，导出已停下。留在这个页面，再点一次“导出视频”。'); } });
+let look = null; // 刚点过的那张照片，预览停在它第一次满屏的时刻
+const still = () => { if (run) return; const S = split(), i = look ? S.findIndex(a => a.includes(look)) : -1; render(!photos.length ? 3.5 : i < 0 ? ACTS[0][0] + 2 : ACTS[i][0] + CARD + S[i].indexOf(look) * BEAT + 1); };
+
+function thumbs() {
+  const box = $('thumbs'), S = split(), act = p => S.findIndex(a => a.includes(p)); box.replaceChildren();
+  photos.forEach((p, i) => { const d = document.createElement('div'), im = new Image(), w = document.createElement('div'), dot = document.createElement('i'), s = document.createElement('small'); w.className = 'ph'; dot.style.cssText = `left:${p.fx * 100}%;top:${p.fy * 100}%`; w.append(im, dot); w.onclick = e => { const r = im.getBoundingClientRect(); p.fx = clamp((e.clientX - r.left) / r.width); p.fy = clamp((e.clientY - r.top) / r.height); tiny(p); dot.style.cssText = `left:${p.fx * 100}%;top:${p.fy * 100}%`; look = p; still(); }; im.src = p.im.toDataURL('image/jpeg', .6); im.alt = p.name; s.textContent = '第' + '一二三'[act(p)] + '件事';
+    const b = (t, l, f) => { const e = document.createElement('button'); e.textContent = t; e.setAttribute('aria-label', l); e.onclick = () => { f(); thumbs(); }; return e; };
+    d.append(w, s, b('←', '往前移', () => { if (i) [photos[i - 1], photos[i]] = [photos[i], photos[i - 1]]; }), b('✕', '去掉这张', () => photos.splice(i, 1))); box.append(d); });
+  $('tip').hidden = !photos.length; still();
+}
+$('files').onchange = async e => {
+  const bad = [], fs = [...e.target.files]; let over = 0; say('正在读取照片…');
+  for (const f of fs) { if (photos.length >= 8) { over++; continue; } const u = URL.createObjectURL(f); try { const im = new Image(); im.src = u; await im.decode(); photos.push(makePhoto(im, f.name)); } catch (x) { bad.push(f.name); } URL.revokeObjectURL(u); }
+  e.target.value = ''; thumbs(); say([bad.length ? `这几张打不开：${bad.join('、')}。苹果手机的 HEIC 照片，截个图再选就行。` : '', over ? `最多放 8 张，后面 ${over} 张没加进来。` : ''].join('') || `选好了 ${photos.length} 张，用 ← 调顺序。`);
+};
+$('song').onchange = async e => { const f = e.target.files[0]; if (!f) return; ac = ac || new AudioContext(); try { songBuf = await ac.decodeAudioData(await f.arrayBuffer()); $('songname').textContent = f.name + (songBuf.duration < TOTAL ? '（不到 60 秒，会循环播放）' : ''); } catch (x) { songBuf = null; $('songname').textContent = '这首歌打不开，换成 mp3 或 wav 试试。'; } };
+document.querySelectorAll('.pick').forEach(p => p.onclick = e => { if (e.target === p) p.querySelector('input').click(); });
+FIELDS.forEach(f => $(f).oninput = still);
+$('play').onclick = () => start(false); $('save').onclick = () => { const miss = [1, 2, 3, 4].filter(i => !$(FIELDS[i]).value.trim()); if (miss.length) { say('五句话还没写完，空着的那句先补上。'); $(FIELDS[miss[0]]).focus(); return; } start(true); };
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { still(); setTimeout(() => piano().catch(() => {}), 400); });
+</script>
+</body>
+</html>
